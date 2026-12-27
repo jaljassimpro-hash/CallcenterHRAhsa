@@ -373,7 +373,7 @@ $('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRead
   r.onload=()=>{if(IW=='em')try{localStorage.setItem('hr_tpl_em',b64(r.result))}catch(e){}try{const wb=XLSX.read(r.result,{type:'array'}),all=wb.SheetNames.map(n=>({n,rows:XLSX.utils.sheet_to_json(fillM(wb.Sheets[n]),{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''}).map(x=>x.map(s=>String(s).trim())).filter(x=>x.some(Boolean))})).filter(s=>s.rows.length);
   let use=all.filter(s=>hdrRow(s.rows)>=0);const pref=use.filter(s=>/hrsd|سفراء|قطاع العمل/i.test(s.n));if(pref.length)use=pref;if(!use.length)use=all.slice(0,1);
   if(!use.length)return toast('الملف لا يحتوي على بيانات');impAll(IW,use)}catch(err){toast('تعذر قراءة ملف Excel')}};r.readAsArrayBuffer(f)}
- else{r.onload=()=>imp(IW,csv(r.result));r.readAsText(f,'utf-8')}};
+ else{r.onload=()=>impCsv(IW,csv(r.result));r.readAsText(f,'utf-8')}};
 function csv(t){t=t.replace(/^\ufeff/,'');const l1=t.split('\n')[0],dl=[',',';','\t'].sort((a,b)=>l1.split(b).length-l1.split(a).length)[0];let r=[],row=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==dl){row.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(c);c='';if(row.some(x=>x.trim()))r.push(row);row=[]}else c+=ch}row.push(c);if(row.some(x=>x.trim()))r.push(row);return r.map(x=>x.map(s=>s.trim()))}
 const n09=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const MN=[['يناير',1],['فبراير',2],['مارس',3],['أبريل',4],['ابريل',4],['مايو',5],['يونيو',6],['يوليو',7],['أغسطس',8],['اغسطس',8],['سبتمبر',9],['أكتوبر',10],['اكتوبر',10],['نوفمبر',11],['ديسمبر',12]];
@@ -1148,4 +1148,36 @@ $('lo').onclick=()=>{if(!confirm('تسجيل الخروج؟'))return;sessionStor
 (()=>{const U=ld('hr_user');if(!USR.length&&U){USR.push({id:U.id,name:U.name,role:'owner',salt:U.salt,hash:U.hash,perms:{},on:true,at:Date.now()});sv()}})();
 {const u=USR.find(x=>x.id==sessionStorage.getItem('hr_uid')&&x.on);if(u&&sessionStorage.getItem('hr_in')){CU=u}}
 lmode();if(sessionStorage.getItem('hr_in')&&CU){document.body.classList.add('in');draw()}
-</script></body></html>
+</script><script>
+/* ===== v42: لا يُستورد جدول الورديات إلا لمن يتطابق رقمه مع شؤون الموظفين ===== */
+(function(){
+const esc2=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.body.insertAdjacentHTML('beforeend','<dialog id="idc" style="width:min(720px,94vw)"><div id="idcb"></div><div class="fa"><button type="button" class="b" id="idcy">استيراد المطابقين فقط</button><button type="button" class="b g" id="idcn">إلغاء الاستيراد</button></div></dialog>');
+function check(sheets,go){
+ const emps=EA(),bad=[],out=[];let ok=0,noCol=[];
+ sheets.forEach(s=>{const rows=s.rows,hi=hdrRow(rows);let ic=-1,nc=-1,lc=-1,kind='any',dr=-1;
+  if(hi>=0){const h=rows[hi].map(x=>String(x).toLowerCase()),ix=re=>h.findIndex(x=>re.test(x));
+   if((ic=ix(/hr[\s_.-]*id|hrid|agent|cisco|سيسكو|الفريد/))>=0)kind='id';else if((ic=ix(/الوظيفي|emp\w*[\s_.-]*(no|num)/))>=0)kind='no';else ic=ix(/\bid\b|^رقم|الرقم/);
+   nc=h.findIndex(x=>/name|اسم/.test(x)&&!/supervisor|مشرف|manager|مدير/.test(x));lc=ix(/location|city|الموقع|المدينة|مدينة/);
+   const g=gridCols(rows,hi);if(g&&g.dr>=0)dr=g.dr}
+  else{let bi=0,bn=0;const mx=Math.max(0,...rows.map(r=>r.length));for(let i=0;i<mx;i++){const a=rows.filter(r=>/^\d{3,10}$/.test(r[i]||'')).length,b=rows.filter(r=>/^[A-Za-z][^,]*,\s*\S/.test(r[i]||'')).length;if(a>bi){bi=a;ic=i}if(b>bn){bn=b;nc=i}}}
+  if(ic<0){noCol.push(s.n||'الملف');return}
+  const keep=[];let n=0;
+  rows.forEach((r,i)=>{if(i<=Math.max(hi,dr)){keep.push(r);return}
+   const num=nid(r[ic]),nm=nc>=0?String(r[nc]||'').trim():'',loc=lc>=0?String(r[lc]||'').trim():'';
+   if(!num&&(!nm||/^\d+$/.test(nm)))return;
+   if(loc&&!/ahs?sa|احساء|الأحساء|الاحساء/i.test(loc))return;
+   const byId=emps.filter(e=>num&&nid(e.id)==num),byNo=emps.filter(e=>num&&nid((e.x||{}).no)==num);
+   const m=kind=='id'?byId:kind=='no'?byNo:(byId.length?byId:byNo);
+   if(m.length!=1){bad.push([s.n,i+1,r[ic]||'—',nm||'—',!num?'بدون رقم':m.length?'الرقم مكرر في شؤون الموظفين':'الرقم غير موجود في شؤون الموظفين']);return}
+   const e=m[0],c=r.slice();c[ic]=e.id||'';if(nc>=0)c[nc]=e.n;keep.push(c);n++;ok++});
+  if(n)out.push({n:s.n,rows:keep})});
+ if(noCol.length&&!ok&&!bad.length)return toast('لم يُستورد شيء: لا يوجد عمود للرقم في '+noCol.join('، '));
+ if(!bad.length&&!noCol.length){if(!ok)return toast('الملف لا يحتوي على موظفين');return go(out)}
+ $('idcb').innerHTML=`<h3 style="margin-top:0">التحقق من أرقام الموظفين</h3><p>مطابق: <b>${ok}</b> — مرفوض: <b>${bad.length}</b></p>`+(noCol.length?`<p>أوراق بلا عمود رقم (لن تُستورد): ${esc2(noCol.join('، '))}</p>`:'')+`<div style="max-height:45vh;overflow:auto"><table><tr><th>الورقة</th><th>الصف</th><th>الرقم</th><th>الاسم في الملف</th><th>السبب</th></tr>${bad.map(b=>'<tr>'+b.map(x=>'<td>'+esc2(x)+'</td>').join('')+'</tr>').join('')}</table></div><p>صحّح الأرقام في الملف أو أضف الموظفين في شؤون الموظفين ثم أعد الاستيراد.</p>`;
+ $('idcy').style.display=ok?'':'none';$('idcy').onclick=()=>{$('idc').close();go(out)};$('idcn').onclick=()=>$('idc').close();$('idc').showModal()}
+const _all=impAll;impAll=function(w,sheets){if(w!='sh')return _all(w,sheets);check(sheets,f=>_all('sh',f))};
+const _one=imp;window.impCsv=function(w,rows){if(w!='sh')return _one(w,rows);check([{n:'',rows}],f=>_one('sh',f[0].rows))};
+})();
+</script>
+</body></html>
