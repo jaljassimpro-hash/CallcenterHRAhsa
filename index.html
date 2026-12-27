@@ -217,7 +217,8 @@ const $=i=>document.getElementById(i),ld=k=>{try{return JSON.parse(localStorage.
 const nid=x=>String(x??'').replace(/[^0-9A-Za-z]/g,'').replace(/^0+(?=\d)/,'');
 const SECO=[...SEC.map(x=>[x,x]),['ADMIN','الإدارة'],['QUALITY','الجودة']],SNM={ADMIN:'الإدارة',QUALITY:'الجودة'};
 const secOf=t=>/quality|جودة/i.test(t)?'QUALITY':/supervisor|manager|hrsd|admin|إدار|اداري|مشرف|مدير/i.test(t)?'ADMIN':/fcr|خارج/i.test(t)?'FCR':/lab|عمل/i.test(t)?'LABOUR':/sd|social|تنمية|سفراء/i.test(t)?'SD-EX':'ADMIN';
-function EA(){return E.concat(EN)}const AE=()=>E.filter(e=>e.s!='ADMIN'&&e.s!='QUALITY'&&!isNS(e,cur));
+function EA(){return E.concat(EN)}var ASEL=null;function ATL(){return EA().filter(e=>!ASEL||ASEL.has(e.s))}
+const AE=()=>E.filter(e=>e.s!='ADMIN'&&e.s!='QUALITY'&&!isNS(e,cur));
 const RAW=``;
 const MS={Labour:'LABOUR',FCR:'FCR'};
 let S=ld('hr2')||ld('hr')||{};if(S.SH)SH=S.SH;
@@ -232,7 +233,7 @@ const D=s=>new Date(s+'T12:00:00'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=
 const wkStart=s=>add(s,-D(s).getDay()),onL=(e,d)=>L.some(l=>l.e==e.k&&l.f<=d&&d<=l.t&&lvShow(l,d)&&l.tp!='NS');
 const eff=(e,d)=>{if(onL(e,d))return'LEAVE';if(!covD(d)||EN.includes(e))return'NONE';const v=SO[d+'|'+e.k];if(v==='NONE')return'NONE';if(v==='WO'||(v===undefined&&D(d).getDay()>=5))return'WO';return isNS(e,d)?'ADM':'S'};
 const hh=(e,d)=>{const v=SO[d+'|'+e.k];return typeof v=='number'?v:e.h};
-const stat=(e,d)=>{const x=eff(e,d);return x!='S'?x:(O[d+'|'+e.k]||'P')};
+const stat=(e,d)=>{const x=eff(e,d);return x!='S'?((x=='NONE'||x=='ADM')&&O[d+'|'+e.k])||x:(O[d+'|'+e.k]||'P')};
 const shc=h=>{const s=+SH[h].slice(0,2);return s>=11?'e':s==10?'t':'m'},ORD=()=>SH.map((_,i)=>i).filter(i=>['08:00-14:00','09:00-15:00','10:00-16:00','11:00-17:00'].includes(SH[i])).sort((a,b)=>SH[a]<SH[b]?-1:1);
 const fmt=d=>D(d).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short'});
 const toast=m=>{const t=$('ts');t.textContent=m;t.style.display='block';clearTimeout(t.x);t.x=setTimeout(()=>t.style.display='none',3500)};
@@ -265,7 +266,7 @@ function applyDay(k,d,v){const key=d+'|'+k;if(v=='LEAVE'){delete SO[key];setLeav
 function resetDay(k,d){const e=E.find(x=>x.k==k),key=d+'|'+k,so=SO[key],lv=onL(e,d);if(so===undefined&&!lv)return toast('لا يوجد تعديل على هذا اليوم');if(!sure('إعادة «'+e.n+'» للوضع الافتراضي ليوم '+d+'؟'))return;toTrash('ov',{k,d,so,lv},'تعديل يوم: '+e.n+' ('+d+')');delete SO[key];if(lv)setLeave(k,d,false);sv2()}
 function attForm(k){k=k||E[0].k;const key=cur+'|'+k;form('تسجيل حضور — '+cur,[{n:'k',l:'الموظف',o:eo(),v:k},{n:'v',l:'الحالة',o:[['P','حاضر'],['A','غائب'],['L','متأخر']],v:O[key]||'P'},{n:'r',l:'السبب',v:R[key]}],f=>{const e=E.find(x=>x.k==f.k);if(eff(e,cur)!='S'){toast('الحالة مأخوذة من جدول الورديات (إجازة/راحة) — عدّلها من هناك');return false}const kk=cur+'|'+f.k;if(f.v=='P')delete O[kk];else O[kk]=f.v;if(f.r)R[kk]=f.r;else delete R[kk];au('تعديل','حضور',e.n+' '+cur+' → '+f.v);sv2()})}
 function delAtt(k){const e=E.find(x=>x.k==k),key=cur+'|'+k;if(!O[key]&&!R[key])return toast('لا يوجد سجل يدوي لحذفه');if(!sure('حذف سجل حضور «'+e.n+'» ليوم '+cur+'؟'))return;toTrash('att',{key,o:O[key],r:R[key]},'سجل حضور: '+e.n+' ('+cur+')');delete O[key];delete R[key];sv2()}
-function cyc(k){const key=cur+'|'+k,n={undefined:'A',A:'L',L:undefined}[O[key]];if(n)O[key]=n;else delete O[key];sv2()}
+function cyc(k){const key=cur+'|'+k,n=['NONE','ADM'].includes(eff(kf(k),cur))?{undefined:'P',P:'A',A:'L',L:undefined}[O[key]]:{undefined:'A',A:'L',L:undefined}[O[key]];if(n)O[key]=n;else delete O[key];sv2()}
 /* ---------- draw ---------- */
 function draw(){TR=TR.filter(t=>Date.now()-t.at<30*864e5);
  const st=E.map(e=>stat(e,cur)),n=x=>st.filter(s=>s==x).length;
@@ -327,9 +328,9 @@ function ops(){const bl=s=>{const m=s=='ALL'?OEF():E.filter(e=>e.s==s);let tp=0,
  return`<div><h3>${s=='ALL'?'إجمالي كل القطاعات':s}</h3><div class="sc"><table><tr><th>الفترة</th><th>العدد المقرر</th><th>الحضور الفعلي</th><th>عدد الغياب</th><th>إجازة</th></tr>${rows}<tr class="sum"><td>المجموع</td><td>${tp}</td><td>${ta}</td><td>${tb}</td><td>${tl}</td></tr></table></div></div>`};
  const ab=OEF().filter(e=>stat(e,cur)=='A').length,ok=OK[cur]!==false;
  $('ops').innerHTML=`<div class="bar"><b>اليوم:</b> ${D(cur).toLocaleDateString('ar-SA',{weekday:'long'})} &nbsp; <b>التاريخ:</b> ${cur.split('-').reverse().join('/')}<span style="margin-inline-start:auto" class="ok">هل الأنظمة التشغيلية تعمل بشكل جيد؟ <button class="b ${ok?'':'rd'}" onclick="OK[cur]=${!ok};sv2()">${ok?'✔ نعم':'✖ لا'}</button></span></div><div class="two">${[...SEC.filter(x=>x!='FCR'),'ALL'].map(bl).join('')}</div><div class="kpis" style="margin-bottom:14px"><div class="kpi"><b>${OEF().filter(e=>['P','L'].includes(stat(e,cur))).length}</b>إجمالي الحضور</div><div class="kpi r"><b>${ab}</b>إجمالي الغياب</div><div class="kpi" style="background:#ffd8a8"><b>${Object.entries(RV).filter(([k,v])=>k.startsWith(cur+'|')&&(O[k]||'')===v).length}</b>للمراجعة (غير موجود في الملف)</div></div>`;}
-function att(){const tx={P:'P',A:'ABSENT',L:'LATE',LEAVE:'LEAVE',WO:'WO',NONE:'غير مجدول'},cl={P:'P',A:'A',L:'LT',LEAVE:'LEAVE',WO:'WO',NONE:'NONE'};
- $('t3').innerHTML=`<tr><th>الرقم</th><th>الاسم</th><th>المشرف</th><th>وقت الوردية</th><th>حالة الحضور</th><th>القسم</th><th>القطاع</th><th>المركز</th><th>السبب</th><th class="noex">إجراءات</th></tr>`+AE().map(e=>{const s=stat(e,cur),rv=RV[cur+'|'+e.k]!==undefined&&(O[cur+'|'+e.k]||'')===RV[cur+'|'+e.k];return`<tr${rv?' style="background:#ffd8a8" title="غير موجود في ملف الاستيراد — راجع الحالة يدوياً"':''}><td>${e.id||'—'}</td><td class="nm">${e.n}</td><td>${esc(e.sup||'—')}</td><td>${shf(e,cur)}</td><td><button class="st ${cl[s]}" ${s=='LEAVE'||s=='WO'||s=='NONE'?'disabled':`onclick="cyc(${e.k})"`}>${tx[s]}</button></td><td>${(e.g=='M'?'رجال':e.g=='F'?'نساء':'—')}</td><td>${e.s}</td><td>Ahssa</td><td>${R[cur+'|'+e.k]||''}</td><td class="noex"><div class="ra">${ra('blue','edit','تعديل',`attForm(${e.k})`)}${ra('red','trash','حذف',`delAtt(${e.k})`)}${ra('gold','print','طباعة',`attPrint(${e.k})`)}</div></td></tr>`}).join('');
- const st=AE().map(e=>[e.s,stat(e,cur)]),c=s=>st.filter(x=>x[0]==s&&(x[1]=='P'||x[1]=='L')).length,m=x=>st.filter(y=>y[1]==x).length;
+function att(){const tx={P:'P',A:'ABSENT',L:'LATE',LEAVE:'LEAVE',WO:'WO',NONE:'غير مجدول',ADM:'دوام إداري'},cl={P:'P',A:'A',L:'LT',LEAVE:'LEAVE',WO:'WO',NONE:'NONE',ADM:'P'};
+ $('t3').innerHTML=`<tr><th>الرقم</th><th>الاسم</th><th>المشرف</th><th>وقت الوردية</th><th>حالة الحضور</th><th>القسم</th><th>القطاع</th><th>المركز</th><th>السبب</th><th class="noex">إجراءات</th></tr>`+ATL().map(e=>{const s=stat(e,cur),rv=RV[cur+'|'+e.k]!==undefined&&(O[cur+'|'+e.k]||'')===RV[cur+'|'+e.k];return`<tr${rv?' style="background:#ffd8a8" title="غير موجود في ملف الاستيراد — راجع الحالة يدوياً"':''}><td>${e.id||'—'}</td><td class="nm">${e.n}</td><td>${esc(e.sup||'—')}</td><td>${shf(e,cur)}</td><td><button class="st ${cl[s]}" ${s=='LEAVE'||s=='WO'?'disabled':`onclick="cyc(${e.k})"`}>${tx[s]}</button></td><td>${(e.g=='M'?'رجال':e.g=='F'?'نساء':'—')}</td><td>${e.s}</td><td>Ahssa</td><td>${R[cur+'|'+e.k]||''}</td><td class="noex"><div class="ra">${E.includes(e)?ra('blue','edit','تعديل',`attForm(${e.k})`)+ra('red','trash','حذف',`delAtt(${e.k})`):''}${ra('gold','print','طباعة',`attPrint(${e.k})`)}</div></td></tr>`}).join('');
+ const st=ATL().map(e=>[e.s,stat(e,cur)]),c=s=>st.filter(x=>x[0]==s&&(x[1]=='P'||x[1]=='L')).length,m=x=>st.filter(y=>y[1]==x).length;
  $('kp').innerHTML=`<div class="kpi"><b>${st.length}</b>إجمالي الموظفين</div><div class="kpi"><b>${c('SD-EX')}</b>سفراء التميز SD-EX</div><div class="kpi"><b>${c('LABOUR')}</b>العمل LABOUR</div><div class="kpi"><b>${c('FCR')}</b>الاتصال الخارجي FCR</div><div class="kpi"><b>${m('P')+m('L')}</b>مجموع الحضور</div><div class="kpi"><b>${m('L')}</b>الدخول المتأخر</div><div class="kpi"><b>${m('LEAVE')}</b>المجازين</div><div class="kpi"><b>${m('WO')}</b>راحة WO</div><div class="kpi"><b>${m('NONE')}</b>غير مجدول</div><div class="kpi r"><b>${m('A')}</b>الغياب</div>`}
 /* ---------- trash ---------- */
 const TN={emp:'موظف',leave:'إجازة',ov:'تعديل يوم',att:'سجل حضور',ovs:'أيام محددة'};
@@ -1204,6 +1205,21 @@ $('clx').onclick=()=>{if(!plan||!confirm('سيتم حذف '+plan.rm.size+' مو�
  [O,R,SO,FU,PR,RV].forEach(byKey);
  au('حذف','تنظيف الموظفين',x.size+' موظف');$('cld').close();sv2();toast('تم — إجمالي الموظفين الآن '+EA().length)};
 $('lo2').insertAdjacentHTML('beforebegin','<button class="tab" id="clb" onclick="clOpen()"><span><strong>تنظيف الموظفين</strong><small>إبقاء موظفي المركز فقط</small></span></button>');
+})();
+</script>
+<script>
+/* ===== v44: بيان الحضور لكل الموظفين أو لقطاعات مختارة، والتصدير يطابق المعروض ===== */
+(function(){
+const nm=s=>(typeof SNM!='undefined'&&SNM[s])||SD[s]||s||'بدون قطاع',secs=()=>[...new Set(EA().map(e=>e.s))];
+const _a=att;att=function(){const r=_a.apply(this,arguments);let d=$('asb');
+ if(!d){$('t3').parentElement.insertAdjacentHTML('beforebegin','<div id="asb" class="bar noex"></div>');d=$('asb')}
+ d.innerHTML='<label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="asall" style="width:auto" '+(ASEL?'':'checked')+'>كل الموظفين ('+EA().length+')</label>'+secs().map(s=>'<label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" class="asc" value="'+s+'" style="width:auto" '+(!ASEL||ASEL.has(s)?'checked':'')+'>'+nm(s)+' ('+EA().filter(e=>e.s==s).length+')</label>').join('');
+ $('asall').onchange=x=>{ASEL=x.target.checked?null:new Set();att()};
+ d.querySelectorAll('.asc').forEach(c=>c.onchange=()=>{const v=[...d.querySelectorAll('.asc:checked')].map(x=>x.value);ASEL=v.length==secs().length?null:new Set(v);att()});
+ return r};
+EX.at=()=>{const A=ATL().slice().sort((a,b)=>String(a.s).localeCompare(String(b.s))||a.n.localeCompare(b.n)),st=A.map(e=>stat(e,cur)),m=x=>st.filter(y=>y==x).length,tx={P:'P',A:'ABSENT',L:'LATE',LEAVE:'Leave',WO:'WO',NONE:'غير مجدول',ADM:'دوام إداري'};
+ return[['الرقم','الاسم (إنجليزي)','الاسم (عربي)','القطاع','وقت الوردية','حالة الحضور','القسم','المركز','السبب'],...A.map((e,i)=>[e.id||'',e.n,(e.x||{}).ar||'',nm(e.s),['P','A','L'].includes(st[i])&&eff(e,cur)=='S'?SH[hh(e,cur)]:'—',tx[st[i]],e.g=='M'?'رجال':e.g=='F'?'نساء':'—','Ahssa',R[cur+'|'+e.k]||'']),[],['ملخص بيان الحضور — '+cur],['إجمالي الموظفين',A.length],['مجموع الحضور',m('P')+m('L')],['الدخول المتأخر',m('L')],['الغياب',m('A')],['المجازون',m('LEAVE')],['راحة WO',m('WO')],['دوام إداري',m('ADM')],['غير مجدول',m('NONE')],...[...new Set(A.map(e=>e.s))].map(s=>[nm(s)+' — العدد / حضور / غياب',A.filter(e=>e.s==s).length+' / '+A.filter(e=>e.s==s&&['P','L'].includes(stat(e,cur))).length+' / '+A.filter(e=>e.s==s&&stat(e,cur)=='A').length])]};
+window.expAt=expAt=function(){if(!ATL().length)return toast('اختر قطاعاً واحداً على الأقل');form('تصدير بيان الحضور ('+ATL().length+' موظف حسب اختيارك)',[{n:'t',l:'نوع الملف',o:[['xlsx','Excel (.xlsx)'],['pdf','PDF'],['csv','CSV'],['mail','إرسال بالبريد الإلكتروني']],v:'xlsx'}],v=>{doExp('at',v.t)},null,'تصدير')};
 })();
 </script>
 </body></html>
