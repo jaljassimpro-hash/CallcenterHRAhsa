@@ -1155,20 +1155,20 @@ const esc2=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 document.body.insertAdjacentHTML('beforeend','<dialog id="idc" style="width:min(720px,94vw)"><div id="idcb"></div><div class="fa"><button type="button" class="b" id="idcy">استيراد المطابقين فقط</button><button type="button" class="b g" id="idcn">إلغاء الاستيراد</button></div></dialog>');
 function check(sheets,go){
  const emps=EA(),bad=[],out=[];let ok=0,noCol=[];
- sheets.forEach(s=>{const rows=s.rows,hi=hdrRow(rows);let ic=-1,nc=-1,lc=-1,kind='any',dr=-1;
+ sheets.forEach(s=>{const rows=s.rows,hi=hdrRow(rows);let ic=-1,nc=-1,lc=-1,dr=-1;
   if(hi>=0){const h=rows[hi].map(x=>String(x).toLowerCase()),ix=re=>h.findIndex(x=>re.test(x));
-   if((ic=ix(/hr[\s_.-]*id|hrid|agent|cisco|سيسكو|الفريد/))>=0)kind='id';else if((ic=ix(/الوظيفي|emp\w*[\s_.-]*(no|num)/))>=0)kind='no';else ic=ix(/\bid\b|^رقم|الرقم/);
+   ic=ix(/hr[\s_.-]*id|hrid|agent|cisco|سيسكو|الفريد/);if(ic<0)ic=ix(/\bid\b|^رقم|الرقم/);
    nc=h.findIndex(x=>/name|اسم/.test(x)&&!/supervisor|مشرف|manager|مدير/.test(x));lc=ix(/location|city|الموقع|المدينة|مدينة/);
    const g=gridCols(rows,hi);if(g&&g.dr>=0)dr=g.dr}
   else{let bi=0,bn=0;const mx=Math.max(0,...rows.map(r=>r.length));for(let i=0;i<mx;i++){const a=rows.filter(r=>/^\d{3,10}$/.test(r[i]||'')).length,b=rows.filter(r=>/^[A-Za-z][^,]*,\s*\S/.test(r[i]||'')).length;if(a>bi){bi=a;ic=i}if(b>bn){bn=b;nc=i}}}
   if(ic<0){noCol.push(s.n||'الملف');return}
-  const keep=[];let n=0;
+  const keep=[],seen=new Set();let n=0;
   rows.forEach((r,i)=>{if(i<=Math.max(hi,dr)){keep.push(r);return}
    const num=nid(r[ic]),nm=nc>=0?String(r[nc]||'').trim():'',loc=lc>=0?String(r[lc]||'').trim():'';
-   if(!num&&(!nm||/^\d+$/.test(nm)))return;
+   if(!/\d/.test(num)&&(!nm||/^\d+$/.test(nm)))return;
    if(loc&&!/ahs?sa|احساء|الأحساء|الاحساء/i.test(loc))return;
-   const byId=emps.filter(e=>num&&nid(e.id)==num),byNo=emps.filter(e=>num&&nid((e.x||{}).no)==num);
-   const m=kind=='id'?byId:kind=='no'?byNo:(byId.length?byId:byNo);
+   const m=emps.filter(e=>num&&nid(e.id)==num);
+   if(m.length==1&&seen.has(num)){bad.push([s.n,i+1,r[ic],nm||'—','الرقم مكرر في ملف الورديات']);return}seen.add(num);
    if(m.length!=1){bad.push([s.n,i+1,r[ic]||'—',nm||'—',!num?'بدون رقم':m.length?'الرقم مكرر في شؤون الموظفين':'الرقم غير موجود في شؤون الموظفين']);return}
    const e=m[0],c=r.slice();c[ic]=e.id||'';if(nc>=0)c[nc]=e.n;keep.push(c);n++;ok++});
   if(n)out.push({n:s.n,rows:keep})});
