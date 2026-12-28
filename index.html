@@ -1308,4 +1308,27 @@ const _de=doExp;doExp=function(w,t){return w=='at'&&t=='pdf'?pdf():_de.apply(thi
 draw();
 })();
 </script>
+<script>
+/* ===== v48: إضافة مستخدم باختيار صريح للموظف (لا يُختار أحد تلقائياً) ===== */
+(function(){
+const h=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const label=e=>((e.x||{}).ar||e.n)+' — '+(e.id||'بدون رقم')+(empNid(e).length==10?'':' — (بدون رقم هوية)');
+const norm=t=>String(t).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+document.body.insertAdjacentHTML('beforeend','<dialog id="uad" style="width:min(560px,94vw)"><h3 style="margin-top:0">إضافة مستخدم</h3><label>ابحث بالاسم أو الرقم<input id="uaq" autocomplete="off"></label><label>اختر الموظف<select id="uae" size="7" style="height:auto"></select></label><p id="uap" style="font-weight:800"></p><label id="uaw">رقم الهوية (10 أرقام)<input id="uan" inputmode="numeric" maxlength="10" autocomplete="off"></label><label>قالب الصلاحيات<select id="uat"><option value="view">مشاهدة فقط</option><option value="sup">مشرف</option><option value="hr">موارد بشرية</option><option value="none">بدون صلاحيات</option></select></label><div class="fa"><button type="button" class="b" id="uag">إنشاء الحساب</button><button type="button" class="b g" id="uac">إلغاء</button></div></dialog>');
+const free=()=>EA().filter(e=>!USR.some(u=>u.emp===e.k||(empNid(e)&&u.id==empNid(e))));
+const sel=()=>free().find(e=>String(e.k)===$('uae').value);
+function pick(){const e=sel();$('uap').textContent=e?'سيُنشأ الحساب لـ: '+((e.x||{}).ar||e.n):'لم تختر موظفاً بعد';$('uaw').style.display=e&&empNid(e).length!=10?'':'none';$('uan').value=''}
+function fill(){const q=norm($('uaq').value.trim()).split(/\s+/);
+ $('uae').innerHTML=free().filter(e=>{const t=norm(e.n+' '+((e.x||{}).ar||'')+' '+(e.id||'')+' '+empNid(e));return q.every(w=>t.includes(w))}).sort((a,b)=>label(a).localeCompare(label(b),'ar')).map(e=>`<option value="${e.k}">${h(label(e))}</option>`).join('');$('uae').selectedIndex=-1;pick()}
+window.usrAdd=usrAdd=function(){if(!(CU&&CU.role=='owner'))return deny();$('uaq').value='';fill();$('uad').showModal()};
+$('uaq').oninput=fill;$('uae').onchange=pick;$('uac').onclick=()=>$('uad').close();
+$('uag').onclick=async()=>{const e=sel();if(!e)return toast('اختر الموظف من القائمة');let id=empNid(e);
+ if(id.length!=10){id=n09($('uan').value).replace(/\D/g,'');if(id.length!=10)return toast('أدخل رقم الهوية (10 أرقام)')}
+ if(EA().some(x=>x.k!==e.k&&empNid(x)==id)||USR.some(u=>u.id==id))return toast('رقم الهوية مسجل لموظف أو حساب آخر');
+ const name=(e.x||{}).ar||e.n;if(!confirm('إنشاء حساب للموظف:\n'+name+'؟'))return;$('uad').close();
+ const pw=tmpPw(),sl=Math.random().toString(36).slice(2)+Date.now(),hash=await HS(pw,sl);e.x=e.x||{};e.x.nid=id;
+ USR.push({id,emp:e.k,name,role:'user',salt:sl,hash,mustSet:true,perms:JSON.parse(JSON.stringify(PRE[$('uat').value])),on:true,at:Date.now()});au('إضافة','مستخدم',e.n);sv2();
+ alert('تم إنشاء الحساب لـ: '+name+'\n\nرقم الهوية: '+id+'\nكلمة السر المؤقتة: '+pw+'\n\nسلّمها للموظف — سيُطلب منه تعيين كلمة سر جديدة عند أول دخول.')};
+})();
+</script>
 </body></html>
