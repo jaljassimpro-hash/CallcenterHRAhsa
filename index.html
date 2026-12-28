@@ -1222,4 +1222,38 @@ EX.at=()=>{const A=ATL().slice().sort((a,b)=>String(a.s).localeCompare(String(b.
 window.expAt=expAt=function(){if(!ATL().length)return toast('اختر قطاعاً واحداً على الأقل');form('تصدير بيان الحضور ('+ATL().length+' موظف حسب اختيارك)',[{n:'t',l:'نوع الملف',o:[['xlsx','Excel (.xlsx)'],['pdf','PDF'],['csv','CSV'],['mail','إرسال بالبريد الإلكتروني']],v:'xlsx'}],v=>{doExp('at',v.t)},null,'تصدير')};
 })();
 </script>
+<script>
+/* ===== v45: كل مقدمي الإجازات + تسكين الموظفين ===== */
+(function(){
+const h=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=s=>(typeof SNM!='undefined'&&SNM[s])||SD[s]||s||'—',box=(r)=>`<div class="sc" style="max-height:52vh;overflow:auto"><table style="min-width:0">${r}</table></div>`;
+document.body.insertAdjacentHTML('beforeend',`<dialog id="ald" style="width:min(900px,96vw)"><h3 style="margin-top:0">كل مقدمي الإجازات</h3><div class="bar"><select id="als"></select><label>من <input type="date" id="alf"></label><label>إلى <input type="date" id="alt"></label></div><div id="alr"></div><div class="fa"><button type="button" class="b" id="alx">تصدير Excel (CSV)</button><button type="button" class="b g" onclick="$('ald').close()">إغلاق</button></div></dialog><dialog id="tsd" style="width:min(900px,96vw)"><h3 style="margin-top:0">تسكين الموظفين</h3><div class="bar"><label>الأسبوع <input type="date" id="tsw"></label><span id="tsi"></span></div><div id="tsr"></div><h4>إضافة موظف لهذا الأسبوع</h4><div class="bar"><select id="tse"></select><select id="tsh"></select><button type="button" class="b" id="tsa">إضافة</button></div><div class="fa"><button type="button" class="b g" onclick="$('tsd').close()">إغلاق</button></div></dialog>`);
+let AL=[];
+function alDraw(){const s=$('als').value,f=$('alf').value,t=$('alt').value,m=new Map(EA().map(e=>[e.k,e]));
+ AL=L.filter(l=>l.tp!='NS'&&m.has(l.e)&&(!s||m.get(l.e).s==s)&&(!f||l.t>=f)&&(!t||l.f<=t)).map(l=>{const e=m.get(l.e);return[e.id||'',e.n,(e.x||{}).ar||'',nm(e.s),typeOf(l),l.f,l.t,(D(l.t)-D(l.f))/864e5+1,l.r||'']}).sort((a,b)=>a[3].localeCompare(b[3])||a[5].localeCompare(b[5]));
+ $('alr').innerHTML=`<p>عدد الموظفين: <b>${new Set(AL.map(r=>r[1])).size}</b> — عدد الإجازات: <b>${AL.length}</b></p>`+box('<tr>'+HD.map(x=>`<th>${x}</th>`).join('')+'</tr>'+AL.map(r=>'<tr>'+r.map(c=>`<td>${h(c)}</td>`).join('')+'</tr>').join(''))}
+const HD=['الرقم','الاسم','الاسم (عربي)','القطاع','نوع الإجازة','من','إلى','الأيام','السبب'];
+window.alOpen=()=>{$('als').innerHTML='<option value="">كل القطاعات</option>'+[...new Set(EA().map(e=>e.s))].map(s=>`<option value="${h(s)}">${h(nm(s))}</option>`).join('');$('alf').value=$('alt').value='';alDraw();$('ald').showModal()};
+['als','alf','alt'].forEach(i=>$(i).onchange=alDraw);
+$('alx').onclick=()=>dl(new Blob(['\ufeff'+[HD,...AL].map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.test(c))c="'"+c;return'"'+c.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')],{type:'text/csv'}),'كل_الإجازات_'+cur+'.csv');
+/* التسكين: وردية الأسبوع = الأكثر تكراراً في أيام العمل */
+const days=w=>[0,1,2,3,4,5,6].map(i=>add(w,i));
+const wsh=(e,w)=>{const c={};days(w).forEach(d=>{if(eff(e,d)=='S'){const x=hh(e,d);c[x]=(c[x]||0)+1}});const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k===undefined?null:+k};
+const opts=v=>ORD().map(i=>`<option value="${i}" ${i===v?'selected':''}>${SH[i]}</option>`).join('');
+function tsDraw(){const w=wkStart($('tsw').value||cur),p=add(w,-7),rows=EA().map(e=>({e,a:wsh(e,p),b:wsh(e,w)})).filter(r=>r.a!==null&&r.b!==null&&r.a!==r.b).sort((x,y)=>x.e.n.localeCompare(y.e.n));
+ $('tsi').textContent='من '+w+' مقارنة بأسبوع '+p+' — تغيّرت وردية '+rows.length+' موظف';
+ $('tsr').innerHTML=rows.length?box('<tr><th>الرقم</th><th>الاسم</th><th>الوردية السابقة</th><th>الوردية الحالية</th><th>تعديل</th></tr>'+rows.map(r=>`<tr><td>${h(r.e.id||'—')}</td><td class="nm">${h(r.e.n)}</td><td>${SH[r.a]}</td><td>${SH[r.b]}</td><td><select data-k="${r.e.k}" style="width:auto">${opts(r.b)}</select> <button type="button" class="b tss" data-k="${r.e.k}">حفظ</button></td></tr>`).join('')):'<p>لا يوجد تغيير، أو لا يوجد جدول ورديات لأحد الأسبوعين.</p>';
+ $('tsr').querySelectorAll('.tss').forEach(b=>b.onclick=()=>set(+b.dataset.k,+$('tsr').querySelector(`select[data-k="${b.dataset.k}"]`).value,'تعديل'))}
+function set(k,v,what){const w=wkStart($('tsw').value||cur);if(!wrOK()){toast('لا تملك صلاحية التعديل');return}
+ const i=EN.findIndex(e=>e.k==k);if(i>=0)E.push(EN.splice(i,1)[0]);
+ const e=E.find(x=>x.k==k);if(!e)return;let n=0;
+ days(w).forEach((d,j)=>{const so=SO[d+'|'+k];if(onL(e,d)||so=='WO'||(j>=5&&typeof so!='number'))return;applyDay(k,d,v);if(Object.keys(COV).length)COV[d]=COV[d]||1;n++});
+ if(!n){toast('لا توجد أيام عمل لتعديلها (إجازة أو راحة طوال الأسبوع)');return}
+ au(what,'تسكين الموظفين',e.n+' — '+w+' → '+SH[v]);sv2();toast('تم الحفظ');tsDraw()}
+window.tsOpen=()=>{$('tsw').value=cur;$('tse').innerHTML=EA().slice().sort((a,b)=>a.n.localeCompare(b.n)).map(e=>`<option value="${e.k}">${h((e.id||'—')+' — '+e.n)}</option>`).join('');$('tsh').innerHTML=opts();tsDraw();$('tsd').showModal()};
+$('tsw').onchange=tsDraw;$('tsa').onclick=()=>set(+$('tse').value,+$('tsh').value,'إضافة');
+$('tl1').insertAdjacentHTML('beforeend',ib('vio','users','كل المجازين','alOpen()'));
+$('tl0').insertAdjacentHTML('beforeend',ib('grn','users','تسكين الموظفين','tsOpen()'));
+})();
+</script>
 </body></html>
