@@ -231,8 +231,8 @@ const uid=()=>Date.now()+Math.random();
 let cur=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),tab=0;
 const D=s=>new Date(s+'T12:00:00'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const wkStart=s=>add(s,-D(s).getDay()),onL=(e,d)=>L.some(l=>l.e==e.k&&l.f<=d&&d<=l.t&&lvShow(l,d)&&l.tp!='NS');
-const eff=(e,d)=>{if(onL(e,d))return'LEAVE';if(!covD(d)||EN.includes(e))return'NONE';const v=SO[d+'|'+e.k];if(v==='NONE')return'NONE';if(v==='WO'||(v===undefined&&D(d).getDay()>=5))return'WO';return isNS(e,d)?'ADM':'S'};
-const hh=(e,d)=>{const v=SO[d+'|'+e.k];return typeof v=='number'?v:e.h};
+var AUTO1=false;const eff=(e,d)=>{const r=eff0(e,d);return AUTO1&&r=='NONE'?(D(d).getDay()>=5?'WO':'S'):r};const eff0=(e,d)=>{if(onL(e,d))return'LEAVE';if(!covD(d)||EN.includes(e))return'NONE';const v=SO[d+'|'+e.k];if(v==='NONE')return'NONE';if(v==='WO'||(v===undefined&&D(d).getDay()>=5))return'WO';return isNS(e,d)?'ADM':'S'};
+const hh=(e,d)=>{const v=SO[d+'|'+e.k];if(AUTO1&&eff0(e,d)=='NONE')return ORD()[0];return typeof v=='number'?v:e.h};
 const stat=(e,d)=>{const x=eff(e,d);return x!='S'?((x=='NONE'||x=='ADM')&&O[d+'|'+e.k])||x:(O[d+'|'+e.k]||'P')};
 const shc=h=>{const s=+SH[h].slice(0,2);return s>=11?'e':s==10?'t':'m'},ORD=()=>SH.map((_,i)=>i).filter(i=>['08:00-14:00','09:00-15:00','10:00-16:00','11:00-17:00'].includes(SH[i])).sort((a,b)=>SH[a]<SH[b]?-1:1);
 const fmt=d=>D(d).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short'});
@@ -1275,6 +1275,36 @@ $('tl0').insertAdjacentHTML('beforeend',ib('grn','users','تسكين الموظ�
 const _home=home;home=function(){const r=_home.apply(this,arguments);const c=[...document.querySelectorAll('#home .hc')].find(x=>x.querySelector('strong').textContent=='الورديات والإجازات');
  if(c){const box=c.querySelector('.mm'),txt=box.textContent,chip=(label,fn)=>{const s=document.createElement('span');s.textContent=label;s.onclick=ev=>{ev.stopPropagation();fn()};box.appendChild(s)};
   if(txt.includes('جدول الورديات'))chip('تسكين الموظفين',tsOpen);if(txt.includes('جدول الإجازات'))chip('إجازات كل القطاعات',alOpen)}return r};
+draw();
+})();
+</script>
+<script>
+/* ===== v47: تقرير الحضور بالنسب والقيادات + اختيار القطاعات عند التصدير + غير المجدولين على الفترة الأولى ===== */
+(function(){
+const h=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=s=>(typeof SNM!='undefined'&&SNM[s])||SD[s]||s||'بدون قطاع';
+const auto=f=>function(){const p=AUTO1;AUTO1=true;try{return f.apply(this,arguments)}finally{AUTO1=p}};
+att=auto(att);cyc=auto(cyc);
+function data(){const A=ATL().slice().sort((a,b)=>String(a.s).localeCompare(String(b.s))||a.n.localeCompare(b.n));
+ return A.map(e=>{const x=eff(e,cur),s=stat(e,cur);return{e,s,sh:x=='S'&&['P','A','L'].includes(s)?SH[hh(e,cur)]:'—'}})}
+const cnt=g=>{const m=k=>g.filter(r=>r.s==k).length,p=m('P')+m('L'),a=m('A'),req=p+a;return{n:g.length,req,p,l:m('L'),a,lv:m('LEAVE'),wo:m('WO'),ad:m('ADM'),rate:req?Math.round(p/req*100)+'%':'—',ab:req?Math.round(a/req*100)+'%':'—',on:p?Math.round(m('P')/p*100)+'%':'—'}};
+const by=(d,f)=>{const m=new Map();d.forEach(r=>{const k=f(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return[...m]};
+const _ex=EX.at;EX.at=auto(function(){const rows=_ex(),d=data(),t=cnt(d);return[...rows,['المطلوب حضورهم',t.req],['نسبة الحضور',t.rate],['نسبة الغياب',t.ab],['نسبة الانضباط (بدون تأخير)',t.on],[],['القيادات (حسب المشرف)','العدد','الحضور','الغياب','الإجازات','نسبة الحضور'],...by(d,r=>r.e.sup||'بدون مشرف').map(([k,g])=>{const c=cnt(g);return[k,c.n,c.p,c.a,c.lv,c.rate]})]});
+const pdf=auto(function(){const d=data(),t=cnt(d),tx={P:'حاضر',A:'غائب',L:'متأخر',LEAVE:'إجازة',WO:'راحة',NONE:'غير مجدول',ADM:'دوام إداري'},day=D(cur).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long'});
+ const cols=['العدد','المطلوب','الحضور','المتأخرون','الغياب','الإجازات','الراحة','إداري','نسبة الحضور','نسبة الغياب','الانضباط'],v=c=>[c.n,c.req,c.p,c.l,c.a,c.lv,c.wo,c.ad,c.rate,c.ab,c.on];
+ const tbl=(title,head,groups,total)=>`<h3>${title}</h3><table><tr><th>${head}</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${groups.map(([k,g])=>`<tr><td><b>${h(k)}</b></td>${v(cnt(g)).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}${total?`<tr class="tot"><td>المجموع</td>${v(t).map(x=>`<td>${x}</td>`).join('')}</tr>`:''}</table>`;
+ const cards=[['إجمالي الموظفين',t.n],['مجموع الحضور',t.p],['الدخول المتأخر',t.l],['الغياب',t.a],['المجازون',t.lv],['نسبة الحضور',t.rate],['نسبة الغياب',t.ab],['نسبة الانضباط',t.on]];
+ const css='<style>@page{size:A4 landscape;margin:9mm}body{padding:0!important;font-size:12px!important;line-height:1.55!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}table{width:100%;border-collapse:collapse;margin-bottom:10px}th,td{border:1px solid #b9c6cf;padding:3px 6px;text-align:center}th{background:#12303f;color:#fff}h3{color:#8a6500;margin:10px 0 4px;break-after:avoid}tr{break-inside:avoid}.tot td{background:#fdf1cf;font-weight:700}.cards{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0}.cards div{border:1px solid #d8b865;border-radius:8px;text-align:center;padding:6px}.cards b{display:block;font-size:20px;color:#8a6500}.A{color:#b3261e;font-weight:700}.L{color:#a56300;font-weight:700}</style>';
+ const list=by(d,r=>nm(r.e.s)).map(([k,g])=>`<h3>${h(k)} — ${g.length} موظف — نسبة الحضور ${cnt(g).rate}</h3><table><tr><th>م</th><th>الرقم</th><th>الاسم</th><th>القسم</th><th>المشرف</th><th>وقت الوردية</th><th>الحالة</th><th>المركز</th><th>السبب</th></tr>${g.map((r,i)=>`<tr><td>${i+1}</td><td>${h(r.e.id||'—')}</td><td style="text-align:right">${h((r.e.x||{}).ar||r.e.n)}</td><td>${r.e.g=='M'?'رجال':r.e.g=='F'?'نساء':'—'}</td><td>${h(r.e.sup||'—')}</td><td>${r.sh}</td><td class="${r.s}">${tx[r.s]||r.s}</td><td>${h((r.e.x||{}).ct||'Ahssa')}</td><td>${h(R[cur+'|'+r.e.k]||'')}</td></tr>`).join('')}</table>`).join('');
+ printHTML('بيان_الحضور_'+cur,css+`<h1>بيان الحضور</h1><p class="c">مركز الاتصال الموحد بالأحساء — ${day} ${cur}</p><div class="cards">${cards.map(c=>`<div><span>${c[0]}</span><b>${c[1]}</b></div>`).join('')}</div>`+tbl('ملخص القطاعات','القطاع',by(d,r=>nm(r.e.s)),true)+tbl('ملخص الفترات','الفترة',by(d.filter(r=>r.sh!='—'),r=>r.sh).sort(),false)+tbl('القيادات — أداء الفرق حسب المشرف','المشرف',by(d,r=>r.e.sup||'بدون مشرف'),false)+list+`<table class="sg"><tr>${sgn('المشرف المناوب','')}${sgn('مدير المركز','')}</tr></table>`)});
+document.body.insertAdjacentHTML('beforeend','<dialog id="axd" style="width:min(520px,94vw)"><h3 style="margin-top:0">تصدير بيان الحضور</h3><p>اختر القطاعات:</p><div id="axs"></div><label>نوع الملف<select id="axt"><option value="pdf">تقرير PDF بالنسب والقيادات</option><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="mail">إرسال بالبريد الإلكتروني</option></select></label><div class="fa"><button type="button" class="b" id="axg">تصدير</button><button type="button" class="b g" id="axq">إلغاء</button></div></dialog>');
+window.expAt=expAt=function(){const secs=[...new Set(EA().map(e=>e.s))];
+ $('axs').innerHTML='<label style="display:flex;gap:8px"><input type="checkbox" id="axa" style="width:auto">كل القطاعات</label>'+secs.map(s=>`<label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" class="axc" value="${h(s)}" style="width:auto" ${!ASEL||ASEL.has(s)?'checked':''}>${h(nm(s))} (${EA().filter(e=>e.s==s).length})</label>`).join('');
+ const all=()=>$('axa').checked=[...$('axs').querySelectorAll('.axc')].every(c=>c.checked);all();
+ $('axa').onchange=()=>$('axs').querySelectorAll('.axc').forEach(c=>c.checked=$('axa').checked);$('axs').querySelectorAll('.axc').forEach(c=>c.onchange=all);$('axd').showModal()};
+$('axq').onclick=()=>$('axd').close();
+$('axg').onclick=()=>{const v=[...$('axs').querySelectorAll('.axc:checked')].map(c=>c.value);if(!v.length)return toast('اختر قطاعاً واحداً على الأقل');const keep=ASEL,t=$('axt').value;$('axd').close();ASEL=new Set(v);try{t=='pdf'?pdf():doExp('at',t)}finally{ASEL=keep}};
+const _de=doExp;doExp=function(w,t){return w=='at'&&t=='pdf'?pdf():_de.apply(this,arguments)};
 draw();
 })();
 </script>
