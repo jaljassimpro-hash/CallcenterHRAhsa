@@ -231,7 +231,14 @@ const uid=()=>Date.now()+Math.random();
 let cur=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),tab=0;
 const D=s=>new Date(s+'T12:00:00'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const wkStart=s=>add(s,-D(s).getDay()),onL=(e,d)=>L.some(l=>l.e==e.k&&l.f<=d&&d<=l.t&&lvShow(l,d)&&l.tp!='NS');
-var AUTO1=false;const eff=(e,d)=>{const r=eff0(e,d);return AUTO1&&r=='NONE'?(D(d).getDay()>=5?'WO':'S'):r};const eff0=(e,d)=>{if(onL(e,d))return'LEAVE';if(!covD(d)||EN.includes(e))return'NONE';const v=SO[d+'|'+e.k];if(v==='NONE')return'NONE';if(v==='WO'||(v===undefined&&D(d).getDay()>=5))return'WO';return isNS(e,d)?'ADM':'S'};
+function isHol(d){return((typeof CFG=='object'&&CFG.hol)||[]).some(x=>x.f<=d&&d<=x.z)}
+function mw(d){const w=d.write;let done=false;d.write=function(s){const m=window.RMETA;if(m&&!done){done=true;window.RMETA=null;const e=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ const top='<div style="border:2px solid #d4a017;border-radius:8px;text-align:center;padding:6px;margin-bottom:10px"><b style="font-size:18px">'+e(m.t)+'</b><br>الفترة من '+e(m.f||'—')+' إلى '+e(m.z||'—')+'</div>',bot=m.r?'<p style="margin-top:24px;break-inside:avoid"><b>'+e(m.r)+':</b> '+e(m.n||'................')+' &nbsp;&nbsp; التوقيع: ........................</p>':'';
+ s=/<body[^>]*>/.test(s)?s.replace(/<body[^>]*>/,x=>x+top):top+s;s=s.includes('</body>')?s.replace('</body>',()=>bot+'</body>'):s+bot}return w.call(d,s)};return d}
+function XB(wb){const m=window.RMETA;if(m){window.RMETA=null;wb.eachSheet(ws=>{const n=ws.rowCount+2,rows=[['عنوان التقرير',m.t],['تاريخ البداية',m.f||'—'],['تاريخ النهاية',m.z||'—'],...(m.r?[[m.r,m.n||'................'],['التوقيع','........................']]:[])];rows.forEach((r,i)=>r.forEach((v,j)=>{const c=ws.getCell(n+i,j+1);c.value=/^[=+\-@]/.test(v)?"'"+v:v;c.font={bold:!j}}))})}return wb.xlsx.writeBuffer()}
+function XC(blob,name){const m=window.RMETA;if(!m||!/\.csv$/i.test(name))return blob;window.RMETA=null;const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ return new Blob([blob,'\r\n\r\n'+[['عنوان التقرير',m.t],['تاريخ البداية',m.f||'—'],['تاريخ النهاية',m.z||'—'],...(m.r?[[m.r,m.n||'................']]:[])].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'})}
+var AUTO1=false;const eff=(e,d)=>{const r=eff0(e,d);return AUTO1&&r=='NONE'?(D(d).getDay()>=5||isHol(d)?'WO':'S'):r};const eff0=(e,d)=>{if(onL(e,d))return'LEAVE';if(isHol(d)&&typeof SO[d+'|'+e.k]!='number')return'WO';if(!covD(d)||EN.includes(e))return'NONE';const v=SO[d+'|'+e.k];if(v==='NONE')return'NONE';if(v==='WO'||(v===undefined&&D(d).getDay()>=5))return'WO';return isNS(e,d)?'ADM':'S'};
 const hh=(e,d)=>{const v=SO[d+'|'+e.k];if(AUTO1&&eff0(e,d)=='NONE')return ORD()[0];return typeof v=='number'?v:e.h};
 const stat=(e,d)=>{const x=eff(e,d);return x!='S'?((x=='NONE'||x=='ADM')&&O[d+'|'+e.k])||x:(O[d+'|'+e.k]||'P')};
 const shc=h=>{const s=+SH[h].slice(0,2);return s>=11?'e':s==10?'t':'m'},ORD=()=>SH.map((_,i)=>i).filter(i=>['08:00-14:00','09:00-15:00','10:00-16:00','11:00-17:00'].includes(SH[i])).sort((a,b)=>SH[a]<SH[b]?-1:1);
@@ -357,14 +364,14 @@ const EX={
 const FN={sh:'shifts',lv:'leaves',op:'workforce',at:'attendance'};
 const TTL={sh:'جدول الورديات',lv:'جدول الإجازات',op:'القوى التشغيلية',at:'بيان الحضور'};
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),tbl=rows=>'<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>`<${i?'td':'th'}${i?` class="${cc(c)}"`:''}>${esc(c)}</${i?'td':'th'}>`).join('')+'</tr>').join('')+'</table>';
-const dl=(blob,name)=>{if(MAILM){const w=MAILM;MAILM=false;return mailFile(blob,name,w)}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+const dl=(blob,name)=>{blob=XC(blob,name);if(MAILM){const w=MAILM;MAILM=false;return mailFile(blob,name,w)}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
 function exp(w){if(w=='at')return expAt();EXR=null;if(w=='lv'||w=='sh')return expRange(w);form('تصدير — '+TTL[w],[{n:'t',l:'نوع الملف',o:[['xlsx','Excel (.xlsx)'],['pdf','PDF'],['csv','CSV'],['mail','إرسال بالبريد الإلكتروني (Excel)'],...(w=='pr'?[['ppt','PowerPoint (.pptx)']]:[])],v:'xlsx'}],v=>{doExp(w,v.t)},null,'تصدير')}
 function doExp(w,t){const rows=EX[w]().map(r=>w=='sh'?r:r.map(c=>SDX[c]||c)),nm=TTL[w]+(w=='lv'||w=='sh'?rng():'')+'_'+cur0();if(t=='ppt')return prPpt();if(t=='mail'){MAILM=w;return doExp(w,'xlsx')}if(w=='op'&&t=='pdf')return opsPdf();
  if(t=='csv'){dl(new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),nm+'.csv');toast('تم تصدير الملف')}
  else if(t=='xlsx'&&window.ExcelJS&&w!='au')(w=='sh'?xlsSh():w=='em'?empXls():w=='lv'?xlsLv():w=='op'?xlsOps():xlsGen(w,rows));
  else if(t=='xlsx'){if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();ws['!cols']=rows[0].map(()=>({wch:18}));wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,TTL[w].slice(0,31));XLSX.writeFile(wb,nm+'.xlsx');toast('تم تصدير ملف Excel')}
   else{dl(new Blob(['\ufeff<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body dir="rtl">'+tbl(rows)+'</body></html>'],{type:'application/vnd.ms-excel'}),nm+'.xls');toast('تعذر تحميل مكتبة Excel (تحتاج إنترنت) — صُدّر الملف بصيغة .xls تفتح في Excel')}}
- else{const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentDocument;d.open();
+ else{const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const d=mw(f.contentDocument);d.open();
   d.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${nm}</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tajawal,Tahoma,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}h2{text-align:center;color:#0f2a3d}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#0f2a3d;color:#fff;border-bottom:3px solid #d4a017}th,td{border:1px solid #9bb;padding:4px 6px;text-align:center}.Lv{background:#ffc7ce}.W{background:#ffc000}.G{background:#c6efce}.S0{background:#ddebf7}.S1{background:#e2efda}.S2{background:#eadcf4}.S3{background:#fce4d6}.S4{background:#fff2cc}.S5{background:#d9d9d9}.Bg{background:#f5deb3}</style></head><body><h2>الموارد البشرية ـ مركز الاتصال الموحد بالأحساء — ${TTL[w]}${DW.includes(w)?' — التاريخ: '+cur:''} — تاريخ إصدار التقرير: ${cur0()}</h2>${tbl(rows)}</body></html>`);d.close();
   setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)},500);toast('في نافذة الطباعة اختر «حفظ كـ PDF»')}}
 let IW;
@@ -453,7 +460,7 @@ async function xlsSh(){const ds=shDays(),wb=new ExcelJS.Workbook(),NM={'SD-EX':'
   ['HR ID','Emp Name','Manager','Supervisor','Skill','Process','Gender','Location','Shift',...ds.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][D(d).getDay()])].forEach((x,i)=>{const c=ws.getCell(12,5+i);c.value=x;c.fill=fl('002060');c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={horizontal:'center',vertical:'middle'};c.border=bd});
   E.filter(e=>e.s==s).forEach((e,ri)=>{const vals=[e.id,e.n,e.mgr||'',e.sup||'','Arabic',e.s,e.g=='M'?'Male':e.g=='F'?'Female':'','Ahssa',SH[e.h],...ds.map(d=>{const f=eff(e,d);return f=='S'?SH[hh(e,d)]:f=='LEAVE'?'Leave':f=='ADM'?'NS':f=='NONE'?'':'WO'})];
    vals.forEach((v,i)=>{const c=ws.getCell(13+ri,5+i);c.value=v;c.border=bd;c.alignment={horizontal:i>0&&i<4?'right':'center',vertical:'middle'};if(i>=8)c.fill=fl(v=='Leave'?(sickAp(e,ds[i-9])?'F5DEB3':Y(e,ds[i-9])?'FFFF00':'FFC7CE'):v=='WO'?'FFC000':i==8?'FFFFCC':/^(08|09)/.test(v)?'FFE699':v?'C6EFCE':'FFFFFF')})})});
- dl(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.sh+rng()+'_'+cur0()+'.xlsx');toast('تم تصدير جدول الورديات بتنسيق نموذج الاستيراد')}
+ dl(new Blob([await XB(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.sh+rng()+'_'+cur0()+'.xlsx');toast('تم تصدير جدول الورديات بتنسيق نموذج الاستيراد')}
 /* ===== audit log ===== */
 let AL=ld('hr_al')||[];
 const au=(a,o,d)=>{AL.push({t:Date.now(),u:(ld('hr_user')||{}).name||'',a,o,d});if(AL.length>3000)AL=AL.slice(-3000);try{localStorage.setItem('hr_al',JSON.stringify(AL))}catch(e){}};
@@ -485,7 +492,7 @@ function rep(){$('rep').innerHTML=repHTML()}
 ['ra','rb'].forEach(i=>['input','change','blur'].forEach(ev=>$(i).addEventListener(ev,rep)));
 const RT='الموارد البشرية ـ مركز الاتصال الموحد بالأحساء';
 function repX(t){const r=repData();
- if(t=='pdf'){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentDocument;d.open();
+ if(t=='pdf'){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const d=mw(f.contentDocument);d.open();
   d.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>تقارير الغياب_${cur0()}</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tajawal,Tahoma,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}h2,h3{text-align:center;color:#0f2a3d}table{width:100%;border-collapse:collapse;font-size:12px}th{background:#0f2a3d;color:#fff;border-bottom:3px solid #d4a017}th,td{border:1px solid #9bb;padding:4px 6px;text-align:center}.Lv{background:#ffc7ce}.W{background:#ffc000}.G{background:#c6efce}.S0{background:#ddebf7}.S1{background:#e2efda}.S2{background:#eadcf4}.S3{background:#fce4d6}.S4{background:#fff2cc}.S5{background:#d9d9d9}.Bg{background:#f5deb3}.kpis{display:flex;gap:10px;justify-content:center}.kpi{border-radius:10px;padding:8px 18px;background:#fde8d8;text-align:center}.kpi b{display:block;font-size:22px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.note{text-align:center;color:#5b7482}</style></head><body><h2>${RT}</h2><h2>تقرير الغياب</h2>${repHTML()}</body></html>`);d.close();
   setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)},500);return toast('في نافذة الطباعة اختر «حفظ كـ PDF»')}
  if(t=='xlsx'){if(!window.XLSX)return toast('تصدير Excel يحتاج اتصالاً بالإنترنت');const wb=XLSX.utils.book_new(),ad=(n,rows)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,ws,n)};
@@ -517,7 +524,7 @@ async function xlsGen(w,rows){const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet
  rows.forEach((r,ri)=>r.forEach((v,ci)=>{const c=ws.getCell(4+ri,1+ci);c.value=/^\d{4}-\d\d-\d\d$/.test(v)?(c.numFmt='yyyy-mm-dd',new Date(v+'T12:00:00')):v;c.border=bd;c.alignment={horizontal:'center',vertical:'middle',wrapText:true};
   if(!ri){c.fill=fl('0F2A3D');c.font={bold:true,color:{argb:'FFFFFFFF'}}}else{const k=cc(v);c.fill=fl(/^S\d$/.test(k)?SCOL[+k[1]%6]:k=='Lv'?'FFC7CE':k=='Bg'?'F5DEB3':k=='W'?'FFC000':k=='G'?'C6EFCE':ri%2?'FFFFFF':'F2F7FA')}}));
  rows[0].forEach((_,i)=>ws.getColumn(i+1).width=Math.min(40,Math.max(12,...rows.map(r=>String(r[i]??'').length+3))));
- dl(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL[w]+'_'+cur0()+'.xlsx');toast('تم تصدير الملف بتصميم النظام')}
+ dl(new Blob([await XB(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL[w]+'_'+cur0()+'.xlsx');toast('تم تصدير الملف بتصميم النظام')}
 /* supervisor bulk assign */
 $('tl0').insertAdjacentHTML('beforeend',ib('vio','users','تعيين المشرف','supForm()'));
 function supForm(){form('تعيين اسم المشرف / المدير',[{n:'s',l:'القطاع',o:[['','كل القطاعات'],...SECO]},{n:'g',l:'الجنس',o:[['','الكل'],['M','ذكر'],['F','أنثى']]},{n:'sup',l:'اسم المشرف',r:1},{n:'mgr',l:'اسم المدير (اختياري)'},{n:'o',l:'التطبيق على',o:[['all','كل الموظفين المطابقين'],['empty','من ليس لديهم مشرف فقط']]}],v=>{let c=0;EA().forEach(e=>{if((v.s&&e.s!=v.s)||(v.g&&e.g!=v.g)||(v.o=='empty'&&e.sup))return;e.sup=v.sup.trim();if(v.mgr.trim())e.mgr=v.mgr.trim();c++});au('تعديل','تعيين مشرف',v.sup+' — '+c+' موظف');sv2();toast('تم تعيين المشرف لـ '+c+' موظف')},null,'تطبيق')}
@@ -571,7 +578,7 @@ async function empXls(){const wb=new ExcelJS.Workbook();await wb.xlsx.load(Uint8
  ws.getRow(1).eachCell((c,i)=>{const sp=SPEC.find(x=>x[1]==String(c.value??'').trim());mp[i]=sp||null});
  const st=[2,3].map(r=>{const o={};ws.getRow(r).eachCell({includeEmpty:true},(c,i)=>o[i]=JSON.parse(JSON.stringify(c.style)));return o}),ht=ws.getRow(2).height;if(ws.rowCount>1)ws.spliceRows(2,ws.rowCount-1);
  EA().forEach((e,i)=>{const r=ws.getRow(2+i);mp.forEach((sp,col)=>{if(!sp)return;const c=r.getCell(col);let v=gv(e,sp[0],sp);if(!v&&sp[0]=='id')v='(فارغ)';c.value=v;c.style=Object.keys(st[i%2]).length?st[i%2][col]||st[0][col]||{}:st[0][col]||{}});if(ht)r.height=ht;r.commit&&r.commit()});
- dl(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.em+'_'+cur0()+'.xlsx');toast('تم التصدير بنفس تنسيق ملف الاستيراد')}
+ dl(new Blob([await XB(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.em+'_'+cur0()+'.xlsx');toast('تم التصدير بنفس تنسيق ملف الاستيراد')}
 /* promotion PowerPoint */
 function prPpt(){if(!window.PptxGenJS)return toast('تصدير PowerPoint يحتاج اتصالاً بالإنترنت');const th=prTh(),rw=E.map(e=>({e,c:prC(e.k)})).filter(x=>x.c).sort((a,b)=>b.c.tot-a.c.tot);if(!rw.length)return toast('أدخل درجات الترقية أولاً');
  const p=new PptxGenJS();p.rtlMode=true;p.layout='LAYOUT_WIDE';const fo={fontFace:'Tahoma',color:'0F2A3D'},sl=t=>{const s=p.addSlide();s.addText(t,{x:.5,y:.3,w:12.3,h:.8,fontSize:28,bold:true,align:'right',...fo});return s},ok=rw.filter(x=>x.c.g[1]>2).length;
@@ -619,7 +626,7 @@ async function xlsLv(){const wb=new ExcelJS.Workbook(),fl=c=>({type:'pattern',pa
   ['Employee Name','AgentID','City','Sector','No. of Days',...ds.map(dl8)].forEach((v,i)=>put(9,1+i,v,{b:1,c:'FFFFFF',f:'7030A0',bd:1}));
   const g=lvGrid(w);for(let i=0;i<Math.max(g.length,7);i++){const r=g[i]||[];for(let c=0;c<12;c++)put(10+i,1+c,r[c]??'',{bd:1,b:c<5,s:c<5?14:13,f:r[c]=='Leave'?(r.o&&r.o[c-5]?'F8CBAD':r.s&&r.s[c-5]?'F5DEB3':r.y&&r.y[c-5]?'FFFF00':'FFC7CE'):undefined});ws.getRow(10+i).height=24}
   [28,30,12,14,12,...Array(7).fill(13)].forEach((x,i)=>ws.getColumn(i+1).width=x)});
- lvStatSheet(wb,fl,bd);lvOverSheet(wb,fl,bd);dl(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.lv+rng()+'_'+cur0()+'.xlsx');toast('تم تصدير الإجازات بتصميم ملف الاستيراد')}
+ lvStatSheet(wb,fl,bd);lvOverSheet(wb,fl,bd);dl(new Blob([await XB(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.lv+rng()+'_'+cur0()+'.xlsx');toast('تم تصدير الإجازات بتصميم ملف الاستيراد')}
 
 /* ===== v19 ===== */
 const wt=()=>[3,4].includes(new Date().getDay());
@@ -636,7 +643,7 @@ $('lf').onsubmit=e=>{e.preventDefault();const k=+$('lde').value,days=[...$('ldd'
  const old=L.find(x=>x.i==LDi),y=wt()||(old&&old.y)?1:0,en=(kf(k)||{}).n;if(LDi)L=L.filter(x=>x.i!=LDi);let c=null;const rg=[];days.forEach(d=>{if(c&&d==add(c.t,1))c.t=d;else{c={f:d,t:d};rg.push(c)}});
  rg.forEach(g=>L.push({i:uid(),e:k,f:g.f,t:g.t,r,y,u:Date.now(),tp:$('ldtp').value,ap:$('ldap').value=='نعم'}));au(LDi?'تعديل':'إضافة','إجازة',en+' ('+days.length+' يوم)');mergeL();$('lvd').close();sv2()};
 /* print helper */
-function printHTML(t,b){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentDocument;d.open();d.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${t}_${cur0()}</title><style>body{font-family:'Calibri Light',Calibri,'Segoe UI',Tahoma,sans-serif;padding:28px;color:#12303f;font-size:15px;line-height:1.9}h1{text-align:center;color:#8a6500;margin:0;border-bottom:3px solid #d4a017;padding-bottom:6px}h3{margin:14px 0 4px;color:#002060}ol{line-height:2;padding-inline-start:22px}.c{text-align:center}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #6c8896;padding:7px;text-align:center}th{background:#0f2a3d;color:#fff;border-bottom:3px solid #d4a017}.Lv{background:#ffc7ce}.W{background:#ffc000}.G{background:#c6efce}.S0{background:#ddebf7}.S1{background:#e2efda}.S2{background:#eadcf4}.S3{background:#fce4d6}.S4{background:#fff2cc}.S5{background:#d9d9d9}.Bg{background:#f5deb3}.swa{display:inline-flex;align-items:center;gap:8px;unicode-bidi:isolate}.swa span{direction:ltr;unicode-bidi:isolate}.swa.r{direction:rtl}.swa.l{direction:ltr}.sg td{height:80px;vertical-align:top;text-align:right;width:50%}@page{size:A4;margin:12mm}</style></head><body>${b}</body></html>`);d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000)},350)}
+function printHTML(t,b){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);const d=mw(f.contentDocument);d.open();d.write(`<html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${t}_${cur0()}</title><style>body{font-family:'Calibri Light',Calibri,'Segoe UI',Tahoma,sans-serif;padding:28px;color:#12303f;font-size:15px;line-height:1.9}h1{text-align:center;color:#8a6500;margin:0;border-bottom:3px solid #d4a017;padding-bottom:6px}h3{margin:14px 0 4px;color:#002060}ol{line-height:2;padding-inline-start:22px}.c{text-align:center}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #6c8896;padding:7px;text-align:center}th{background:#0f2a3d;color:#fff;border-bottom:3px solid #d4a017}.Lv{background:#ffc7ce}.W{background:#ffc000}.G{background:#c6efce}.S0{background:#ddebf7}.S1{background:#e2efda}.S2{background:#eadcf4}.S3{background:#fce4d6}.S4{background:#fff2cc}.S5{background:#d9d9d9}.Bg{background:#f5deb3}.swa{display:inline-flex;align-items:center;gap:8px;unicode-bidi:isolate}.swa span{direction:ltr;unicode-bidi:isolate}.swa.r{direction:rtl}.swa.l{direction:ltr}.sg td{height:80px;vertical-align:top;text-align:right;width:50%}@page{size:A4;margin:12mm}</style></head><body>${b}</body></html>`);d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000)},350)}
 const sgn=(t,n,x)=>`<td><b>${t}</b><br>الاسم: ${esc(n||'................')}${x?'<br>'+x:''}<br>التوقيع: ............................ التاريخ: ..../..../........</td>`;
 const kf=k=>EA().find(x=>x.k==k)||{};
 /* delete from employee data window */
@@ -759,7 +766,7 @@ async function xlsOps(){const d=opsData(),wb=new ExcelJS.Workbook(),ws=wb.addWor
   b.rows.forEach((r,k)=>r.slice(0,4).forEach((v,j)=>put(r0+2+k,c0+j,v,{b:j==0||j==3&&v>0,f:j==0?SCOL[r[4]%6]:undefined,c:j==2?'0D7A3A':j==3&&v>0?'D9382A':undefined})));put(r0+2+b.rows.length,c0,'المجموع',{b:1,f:'DFEFE0'});b.tot.forEach((v,j)=>put(r0+2+b.rows.length,c0+1+j,v,{b:1,f:'DFEFE0'}))});
  const rk=5+Math.ceil(d.bl.length/2)*(mx+1);ws.mergeCells(rk,1,rk,4);put(rk,1,'إجمالي الحضور: '+d.pres,{b:1,s:16,f:'FCE4D6'});ws.mergeCells(rk,6,rk,9);put(rk,6,'إجمالي الغياب: '+d.ab,{b:1,s:16,f:'FFD7DD'});ws.getRow(rk).height=34;for(let i=1;i<=9;i++)ws.getColumn(i).width=i==5?3:16;
  const w2=wb.addWorksheet('تفصيل الموظفين',{views:[{rightToLeft:true}]});EX.op().forEach((r,ri)=>r.forEach((v,ci)=>{const c=w2.getCell(1+ri,1+ci);c.value=v;c.border=bd;c.alignment={horizontal:'center'};if(!ri){c.fill=fl('0F2A3D');c.font={bold:true,color:{argb:'FFFFFFFF'}}}}));w2.columns.forEach(c=>c.width=18);
- dl(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.op+'_'+cur0()+'.xlsx');toast('تم تصدير القوى التشغيلية كما هي معروضة')}
+ dl(new Blob([await XB(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.op+'_'+cur0()+'.xlsx');toast('تم تصدير القوى التشغيلية كما هي معروضة')}
 function opsPdf(){const sc=ORD().map((h,i)=>`.sc${i}`);printHTML(TTL.op+'_'+cur0(),`<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kpis{display:flex;gap:14px}.kpi{flex:1;border:1px solid #999;border-radius:10px;padding:10px;text-align:center;font-size:14px}.kpi b{display:block;font-size:28px}.kpi.r{background:#ffd7dd}.kpi:not(.r){background:#fce4d6}.bar{margin-bottom:8px}.sum td{background:#dfefe0;font-weight:700}button{border:1px solid #999;border-radius:6px;padding:2px 8px;background:#fff}h3{background:#dce6ee;padding:6px;text-align:center;border-radius:8px}</style><h1>القوى التشغيلية</h1><p class="c">${RT} — تاريخ إصدار التقرير: ${cur0()}</p>`+$('ops').innerHTML)}
 /* universal search + sector/supervisor filter */
 function pfApply(){const T=[...document.querySelectorAll('.panel table[id]')].filter(t=>t.id!='t0').concat($('rep')?[$('rep')]:[]);T.forEach(t=>{const id=t.id,tb=t.tagName=='TABLE';if(!$('pf_'+id)){(tb?t.parentElement:t).insertAdjacentHTML('beforebegin',`<div class="bar noex" id="pf_${id}"><input id="pfq_${id}" placeholder="🔍 بحث شامل في الجدول..." style="min-width:220px;flex:1"><select id="pfs_${id}"></select><select id="pfu_${id}"></select></div>`);$('pfq_'+id).oninput=pfApply;$('pfs_'+id).onchange=$('pfu_'+id).onchange=pfApply;new MutationObserver(()=>{clearTimeout(pfT);pfT=setTimeout(pfApply,0)}).observe(t,{childList:true})}
@@ -819,7 +826,7 @@ async function xlsOps(){const d=opsX(),wb=new ExcelJS.Workbook(),ws=wb.addWorksh
  for(let i=1;i<=13;i++)ws.getColumn(i).width=i==7?3:14;
  const w2=wb.addWorksheet('حسب المشرف',{views:[{rightToLeft:true}]});[['المشرف','المقرر','الحضور','الغياب','إجازة'],...Object.entries(d.sup).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([k,v])=>[k,...v])].forEach((r,ri)=>r.forEach((v,ci)=>put(w2,1+ri,1+ci,v,ri?{}:{b:1,c:'FFFFFF',f:'0F2A3D'})));w2.columns.forEach(c=>c.width=22);
  const w3=wb.addWorksheet('تفصيل الموظفين',{views:[{rightToLeft:true}]}),tx={P:'P',A:'ABSENT',L:'LATE',LEAVE:'Leave',WO:'WO',NONE:'غير مجدول'};[['الرقم','الاسم (إنجليزي)','الاسم (عربي)','القطاع','وقت الوردية','الحالة'],...OEF().sort((a,b)=>shOrd(hh(a,cur))-shOrd(hh(b,cur))||(SRANK[a.s]??9)-(SRANK[b.s]??9)||a.n.localeCompare(b.n)).map(e=>[e.id||'',e.n,(e.x||{}).ar||'',secF(e),SH[hh(e,cur)],tx[stat(e,cur)]])].forEach((r,ri)=>r.forEach((v,ci)=>{const k=cc(v);put(w3,1+ri,1+ci,v,ri?{f:ci==5?(k=='Lv'?'FFC7CE':k=='W'?'FFC000':k=='G'?'C6EFCE':undefined):undefined}:{b:1,c:'FFFFFF',f:'0F2A3D'})}));w3.columns.forEach(c=>c.width=20);
- dl(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.op+'_'+cur0()+'.xlsx');toast('تم تصدير القوى التشغيلية')}
+ dl(new Blob([await XB(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.op+'_'+cur0()+'.xlsx');toast('تم تصدير القوى التشغيلية')}
 function opsPdf(){const d=opsX(),blk=b=>`<div><h3>${b.n}</h3><table><tr><th>الفترة</th><th>المقرر</th><th>الحضور</th><th>الغياب</th><th>إجازة</th><th>نسبة الحضور</th></tr>${b.rows.map(r=>`<tr><td class="S${r.h%6}"><b>${r.n}</b></td>${r.v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}<tr><td><b>المجموع</b></td>${b.tot.map(x=>`<td><b>${x}</b></td>`).join('')}</tr></table></div>`;
  printHTML(TTL.op+'_'+cur0(),`<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.k{display:flex;gap:8px;margin:10px 0}.k div{flex:1;border:1px solid #bbb;border-radius:10px;text-align:center;padding:8px}.k b{display:block;font-size:24px}h3{background:#dce6ee;text-align:center;padding:5px;border-radius:8px;margin:4px 0}</style><h1>القوى التشغيلية</h1><p class="c">${RT}<br>اليوم: ${wdn(cur)} — التاريخ: ${cur} — تاريخ إصدار التقرير: ${cur0()}<br>الأنظمة التشغيلية: ${d.ok?'✔ تعمل بشكل جيد':'✖ بها مشكلة'}</p><div class="k"><div style="background:#ddebf7"><b>${d.sch}</b>المقرر</div><div style="background:#c6efce"><b>${d.pres}</b>الحضور</div><div style="background:#ffc7ce"><b>${d.ab}</b>الغياب</div><div style="background:#f5deb3"><b>${d.lv}</b>الإجازات</div><div style="background:#fff2cc"><b>${d.wo}</b>راحة WO</div><div style="background:#eadcf4"><b>${d.rate}</b>نسبة الحضور</div></div><div class="two">${d.bs.map(blk).join('')}</div><h3>حسب المشرف</h3><table><tr><th>المشرف</th><th>المقرر</th><th>الحضور</th><th>الغياب</th><th>إجازة</th></tr>${Object.entries(d.sup).map(([k,v])=>`<tr><td>${esc(k)}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`)}
 /* absence report filters: month check-list / year / custom */
@@ -1303,7 +1310,7 @@ window.expAt=expAt=function(){const secs=[...new Set(EA().map(e=>e.s))];
  const all=()=>$('axa').checked=[...$('axs').querySelectorAll('.axc')].every(c=>c.checked);all();
  $('axa').onchange=()=>$('axs').querySelectorAll('.axc').forEach(c=>c.checked=$('axa').checked);$('axs').querySelectorAll('.axc').forEach(c=>c.onchange=all);$('axd').showModal()};
 $('axq').onclick=()=>$('axd').close();
-$('axg').onclick=()=>{const v=[...$('axs').querySelectorAll('.axc:checked')].map(c=>c.value);if(!v.length)return toast('اختر قطاعاً واحداً على الأقل');const keep=ASEL,t=$('axt').value;$('axd').close();ASEL=new Set(v);try{t=='pdf'?pdf():doExp('at',t)}finally{ASEL=keep}};
+$('axg').onclick=()=>{const v=[...$('axs').querySelectorAll('.axc:checked')].map(c=>c.value);if(!v.length)return toast('اختر قطاعاً واحداً على الأقل');const keep=ASEL,t=$('axt').value;$('axd').close();ASEL=new Set(v);try{doExp('at',t)}finally{ASEL=keep}};
 const _de=doExp;doExp=function(w,t){return w=='at'&&t=='pdf'?pdf():_de.apply(this,arguments)};
 draw();
 })();
@@ -1324,11 +1331,43 @@ window.usrAdd=usrAdd=function(){if(!(CU&&CU.role=='owner'))return deny();$('uaq'
 $('uaq').oninput=fill;$('uae').onchange=pick;$('uac').onclick=()=>$('uad').close();
 $('uag').onclick=async()=>{const e=sel();if(!e)return toast('اختر الموظف من القائمة');let id=empNid(e);
  if(id.length!=10){id=n09($('uan').value).replace(/\D/g,'');if(id.length!=10)return toast('أدخل رقم الهوية (10 أرقام)')}
- if(EA().some(x=>x.k!==e.k&&empNid(x)==id)||USR.some(u=>u.id==id))return toast('رقم الهوية مسجل لموظف أو حساب آخر');
+ const nk=x=>String((x.x||{}).ar||x.n).replace(/[أإآ]/g,'ا').replace(/\s+/g,''),acc=USR.find(u=>u.id==id);if(acc)return toast('يوجد حساب بهذه الهوية باسم: '+acc.name);
+ const other=EA().find(x=>x.k!==e.k&&empNid(x)==id&&nk(x)!=nk(e));if(other)return toast('رقم الهوية مسجل لموظف آخر: '+((other.x||{}).ar||other.n));
  const name=(e.x||{}).ar||e.n;if(!confirm('إنشاء حساب للموظف:\n'+name+'؟'))return;$('uad').close();
  const pw=tmpPw(),sl=Math.random().toString(36).slice(2)+Date.now(),hash=await HS(pw,sl);e.x=e.x||{};e.x.nid=id;
  USR.push({id,emp:e.k,name,role:'user',salt:sl,hash,mustSet:true,perms:JSON.parse(JSON.stringify(PRE[$('uat').value])),on:true,at:Date.now()});au('إضافة','مستخدم',e.n);sv2();
  alert('تم إنشاء الحساب لـ: '+name+'\n\nرقم الهوية: '+id+'\nكلمة السر المؤقتة: '+pw+'\n\nسلّمها للموظف — سيُطلب منه تعيين كلمة سر جديدة عند أول دخول.')};
+})();
+</script>
+<script>
+/* ===== v49: بيانات التقرير (العنوان/الفترة/المدير) + العطل الرسمية ===== */
+(function(){
+const h=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.body.insertAdjacentHTML('beforeend','<dialog id="x9rmd" style="width:min(520px,94vw)"><h3 style="margin-top:0">بيانات التقرير</h3><label>عنوان التقرير<input id="x9rmt"></label><label>تاريخ البداية<input type="date" id="x9rmf"></label><label>تاريخ النهاية<input type="date" id="x9rmz"></label><label>التوقيع / اسم المدير<select id="x9rmr"><option value="">بدون</option><option value="مدير المركز">مدير المركز</option><option value="المدير المناوب">المدير المناوب</option></select></label><label id="x9rmnw">الاسم<input id="x9rmn"></label><div class="fa"><button type="button" class="b" id="x9rmg">متابعة</button><button type="button" class="b g" id="x9rmc">إلغاء</button></div></dialog><dialog id="x9hld" style="width:min(620px,94vw)"><h3 style="margin-top:0">العطل الرسمية</h3><p>أيام العطلة تُسجّل WO مثل الجمعة والسبت. من يعمل فيها عيّن له وردية من جدول الورديات بعد الإضافة.</p><label>اسم العطلة<input id="x9hln"></label><label>من<input type="date" id="x9hlf"></label><label>إلى<input type="date" id="x9hlz"></label><div class="fa"><button type="button" class="b" id="x9hla">إضافة</button><button type="button" class="b g" id="x9hlc">إغلاق</button></div><div id="x9hll"></div></dialog>');
+const nameKey=r=>'hr_sig_'+r;
+const rd=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+$('x9rmr').onchange=()=>{const r=$('x9rmr').value;$('x9rmnw').style.display=r?'':'none';$('x9rmn').value=r?rd(nameKey(r)):''};
+function ask(title,f,z,go){const sel=ASEL;$('x9rmt').value=title;$('x9rmf').value=f;$('x9rmz').value=z;$('x9rmr').value='';$('x9rmr').onchange();
+ $('x9rmg').onclick=()=>{const m={t:$('x9rmt').value.trim()||title,f:$('x9rmf').value,z:$('x9rmz').value,r:$('x9rmr').value,n:$('x9rmn').value.trim()};
+  if(m.f&&m.z&&m.z<m.f)return toast('تاريخ النهاية قبل البداية');if(m.r)try{localStorage.setItem(nameKey(m.r),m.n)}catch(e){}
+  $('x9rmd').close();window.RMETA=m;clearTimeout(ask.t);ask.t=setTimeout(()=>window.RMETA=null,20000);const keep=ASEL;ASEL=sel;try{go()}finally{ASEL=keep}};
+ $('x9rmc').onclick=()=>$('x9rmd').close();$('x9rmd').showModal()}
+const range=w=>{if(w=='sh'){const d=shDays();return[d[0],d[d.length-1]]}if(w=='lv'){const x=lvWeeks();return[x[0],add(x[x.length-1],6)]}return[cur,cur]};
+const _d=doExp;let busy=false;
+doExp=function(w,t){if(busy)return _d.apply(this,arguments);const a=range(w);ask(TTL[w]||'تقرير',a[0],a[1],()=>{busy=true;try{_d(w,t)}finally{busy=false}})};
+if(typeof repX=='function'){const _r=repX;repX=function(t){ask('تقرير الغياب',cur,cur,()=>_r(t))}}
+const _ax=$('alx').onclick;$('alx').onclick=()=>ask('إجازات القطاعات',$('alf').value||cur,$('alt').value||cur,_ax);
+/* العطل */
+function list(){const a=CFG.hol||[];$('x9hll').innerHTML=a.length?a.map((x,i)=>`<p>${h(x.n||'عطلة رسمية')} — ${x.f} إلى ${x.z} <button type="button" class="b rd hlx" data-i="${i}">حذف</button></p>`).join(''):'<p>لا توجد عطل مسجلة.</p>';
+ $('x9hll').querySelectorAll('.hlx').forEach(b=>b.onclick=()=>{if(!wrOK())return toast('لا تملك صلاحية التعديل');const x=CFG.hol[+b.dataset.i];if(!confirm('حذف العطلة؟'))return;CFG={...CFG,hol:CFG.hol.filter(y=>y!==x)};au('حذف','عطلة رسمية',x.f+' → '+x.z);sv2();list()})}
+window.hlOpen=()=>{$('x9hln').value='';$('x9hlf').value=$('x9hlz').value=cur;list();$('x9hld').showModal()};
+$('x9hlc').onclick=()=>$('x9hld').close();
+$('x9hla').onclick=()=>{if(!wrOK())return toast('لا تملك صلاحية التعديل');const f=$('x9hlf').value,z=$('x9hlz').value;if(!f||!z||z<f)return toast('تأكد من التاريخين');
+ if(!confirm('ستُلغى الورديات المسجلة من '+f+' إلى '+z+' لجميع الموظفين وتصبح WO (تُحفظ نسخة احتياطية). متابعة؟'))return;bk('قبل إضافة عطلة رسمية');
+ Object.keys(SO).forEach(k=>{const d=k.split('|')[0];if(d>=f&&d<=z&&typeof SO[k]=='number')delete SO[k]});
+ CFG={...CFG,hol:[...(CFG.hol||[]),{f,z,n:$('x9hln').value.trim()}]};au('إضافة','عطلة رسمية',f+' → '+z);sv2();list();toast('تمت إضافة العطلة')};
+$('tl0').insertAdjacentHTML('beforeend',ib('gold','clock','العطل الرسمية','hlOpen()'));
+draw();
 })();
 </script>
 </body></html>
