@@ -238,7 +238,7 @@ function mw(d){const w=d.write;let done=false;d.write=function(s){const m=window
 function XB(wb){const m=window.RMETA;if(m){window.RMETA=null;wb.eachSheet(ws=>{const n=ws.rowCount+2,rows=[['عنوان التقرير',m.t],['تاريخ البداية',m.f||'—'],['تاريخ النهاية',m.z||'—'],...(m.r?[[m.r,m.n||'................'],['التوقيع','........................']]:[])];rows.forEach((r,i)=>r.forEach((v,j)=>{const c=ws.getCell(n+i,j+1);c.value=/^[=+\-@]/.test(v)?"'"+v:v;c.font={bold:!j}}))})}return wb.xlsx.writeBuffer()}
 function XC(blob,name){const m=window.RMETA;if(!m||!/\.csv$/i.test(name))return blob;window.RMETA=null;const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
  return new Blob([blob,'\r\n\r\n'+[['عنوان التقرير',m.t],['تاريخ البداية',m.f||'—'],['تاريخ النهاية',m.z||'—'],...(m.r?[[m.r,m.n||'................']]:[])].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'})}
-var AUTO1=false;const eff=(e,d)=>{const r=eff0(e,d);return AUTO1&&r=='NONE'?(D(d).getDay()>=5||isHol(d)?'WO':'S'):r};const eff0=(e,d)=>{if(onL(e,d))return'LEAVE';if(isHol(d)&&typeof SO[d+'|'+e.k]!='number')return'WO';if(!covD(d)||EN.includes(e))return'NONE';const v=SO[d+'|'+e.k];if(v==='NONE')return'NONE';if(v==='WO'||(v===undefined&&D(d).getDay()>=5))return'WO';return isNS(e,d)?'ADM':'S'};
+var AUTO1=false;const eff=(e,d)=>{const r=eff0(e,d);return AUTO1&&r=='NONE'?(D(d).getDay()>=5||isHol(d)?'WO':'S'):r};const eff0=(e,d)=>{if(onL(e,d))return'LEAVE';if((isHol(d)||D(d).getDay()>=5)&&typeof SO[d+'|'+e.k]!='number')return'WO';if(!covD(d)||EN.includes(e))return'NONE';const v=SO[d+'|'+e.k];if(v==='NONE')return'NONE';if(v==='WO'||(v===undefined&&D(d).getDay()>=5))return'WO';return isNS(e,d)?'ADM':'S'};
 const hh=(e,d)=>{const v=SO[d+'|'+e.k];if(AUTO1&&eff0(e,d)=='NONE')return ORD()[0];return typeof v=='number'?v:e.h};
 const stat=(e,d)=>{const x=eff(e,d);return x!='S'?((x=='NONE'||x=='ADM')&&O[d+'|'+e.k])||x:(O[d+'|'+e.k]||'P')};
 const shc=h=>{const s=+SH[h].slice(0,2);return s>=11?'e':s==10?'t':'m'},ORD=()=>SH.map((_,i)=>i).filter(i=>['08:00-14:00','09:00-15:00','10:00-16:00','11:00-17:00'].includes(SH[i])).sort((a,b)=>SH[a]<SH[b]?-1:1);
@@ -364,7 +364,7 @@ const EX={
 const FN={sh:'shifts',lv:'leaves',op:'workforce',at:'attendance'};
 const TTL={sh:'جدول الورديات',lv:'جدول الإجازات',op:'القوى التشغيلية',at:'بيان الحضور'};
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),tbl=rows=>'<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>`<${i?'td':'th'}${i?` class="${cc(c)}"`:''}>${esc(c)}</${i?'td':'th'}>`).join('')+'</tr>').join('')+'</table>';
-const dl=(blob,name)=>{blob=XC(blob,name);if(MAILM){const w=MAILM;MAILM=false;return mailFile(blob,name,w)}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+const dl=(blob,name)=>{blob=XC(blob,name);if(window.RNAME){name=window.RNAME+((name.match(/\.\w+$/)||[''])[0]);window.RNAME=null}if(MAILM){const w=MAILM;MAILM=false;return mailFile(blob,name,w)}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
 function exp(w){if(w=='at')return expAt();EXR=null;if(w=='lv'||w=='sh')return expRange(w);form('تصدير — '+TTL[w],[{n:'t',l:'نوع الملف',o:[['xlsx','Excel (.xlsx)'],['pdf','PDF'],['csv','CSV'],['mail','إرسال بالبريد الإلكتروني (Excel)'],...(w=='pr'?[['ppt','PowerPoint (.pptx)']]:[])],v:'xlsx'}],v=>{doExp(w,v.t)},null,'تصدير')}
 function doExp(w,t){const rows=EX[w]().map(r=>w=='sh'?r:r.map(c=>SDX[c]||c)),nm=TTL[w]+(w=='lv'||w=='sh'?rng():'')+'_'+cur0();if(t=='ppt')return prPpt();if(t=='mail'){MAILM=w;return doExp(w,'xlsx')}if(w=='op'&&t=='pdf')return opsPdf();
  if(t=='csv'){dl(new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),nm+'.csv');toast('تم تصدير الملف')}
@@ -1350,7 +1350,7 @@ $('x9rmr').onchange=()=>{const r=$('x9rmr').value;$('x9rmnw').style.display=r?''
 function ask(title,f,z,go){const sel=ASEL;$('x9rmt').value=title;$('x9rmf').value=f;$('x9rmz').value=z;$('x9rmr').value='';$('x9rmr').onchange();
  $('x9rmg').onclick=()=>{const m={t:$('x9rmt').value.trim()||title,f:$('x9rmf').value,z:$('x9rmz').value,r:$('x9rmr').value,n:$('x9rmn').value.trim()};
   if(m.f&&m.z&&m.z<m.f)return toast('تاريخ النهاية قبل البداية');if(m.r)try{localStorage.setItem(nameKey(m.r),m.n)}catch(e){}
-  $('x9rmd').close();window.RMETA=m;clearTimeout(ask.t);ask.t=setTimeout(()=>window.RMETA=null,20000);const keep=ASEL;ASEL=sel;try{go()}finally{ASEL=keep}};
+  $('x9rmd').close();window.RMETA=m;const fn=(m.t+(m.f?' من '+m.f:'')+(m.z?' إلى '+m.z:'')).replace(/[\\/:*?"<>|]/g,'-');window.RNAME=fn;if(!ask.old)ask.old=document.title;document.title=fn;clearTimeout(ask.tt);ask.tt=setTimeout(()=>{document.title=ask.old;ask.old='';window.RNAME=null},120000);clearTimeout(ask.t);ask.t=setTimeout(()=>window.RMETA=null,20000);const keep=ASEL;ASEL=sel;try{go()}finally{ASEL=keep}};
  $('x9rmc').onclick=()=>$('x9rmd').close();$('x9rmd').showModal()}
 const range=w=>{if(w=='sh'){const d=shDays();return[d[0],d[d.length-1]]}if(w=='lv'){const x=lvWeeks();return[x[0],add(x[x.length-1],6)]}return[cur,cur]};
 const _d=doExp;let busy=false;
