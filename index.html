@@ -228,7 +228,16 @@ let L=S.L||[].map((x,i)=>({i:i+1,e:K(x[0]),f:x[1],t:x[2]}));
 let O=S.O||{},R=S.R||{},SO=S.SO||{},TR=S.TR||[],OK=S.OK||{};let FU=S.FU||{},PR=S.PR||{},EN=S.EN||[],SW=S.SW||[],PQ=S.PQ||[],COV=S.COV||{},RV=S.RV||{},USR=S.USR||[],CFG=S.CFG||{};
 function fixKeys(){const all=E.concat(EN),ok=k=>Number.isInteger(+k)&&+k>0,seen=new Set();let max=Math.max(0,...all.map(x=>ok(x.k)?+x.k:0)),n=0;const nd=e=>String((e.x||{}).nid||'').replace(/\D/g,'');
  all.forEach(e=>{const old=e.k;if(ok(old)&&!seen.has(+old)){seen.add(+old);if(typeof old!='number')e.k=+old;return}e.k=++max;seen.add(e.k);n++;if(typeof USR!='undefined')USR.forEach(u=>{if(u.emp===old&&nd(e)&&u.id==nd(e))u.emp=e.k})});return n}
-const sv=()=>{fixKeys();try{localStorage.setItem('hr2',JSON.stringify({E,L,O,R,SO,TR,OK,SH,FU,PR,EN,SW,PQ,COV,RV,USR,CFG,v:3}))}catch(e){}if(typeof syncQ=='function')syncQ()};
+const APPV='42',APPD='2026-12-28';var LOG=(()=>{try{return JSON.parse(localStorage.getItem('hr_log'))||[]}catch(e){return[]}})(),LOGS=null;
+function logSnap(){const m=new Map(),put=(c,id,v)=>m.set(c+'\u0001'+id,JSON.stringify(v));
+ [['E',E,'k'],['EN',EN,'k'],['L',L,'i'],['SW',SW,'i'],['PQ',PQ,'i']].forEach(([c,a,k])=>a.forEach(o=>put(c,o[k]??o.id,o)));
+ USR.forEach(u=>put('USR',u.id,{name:u.name,role:u.role,on:u.on,perms:u.perms}));
+ [['O',O],['R',R],['SO',SO],['FU',FU],['PR',PR],['COV',COV],['RV',RV],['OK',OK]].forEach(([c,o])=>Object.keys(o).forEach(k=>put(c,k,o[k])));put('CFG','cfg',CFG);return m}
+function logSave(){LOG=LOG.filter(x=>Date.now()-x.at<40*864e5).sort((a,b)=>a.at-b.at);let t=JSON.stringify(LOG);while(t.length>900000&&LOG.length>1){LOG.shift();t=JSON.stringify(LOG)}try{localStorage.setItem('hr_log',t)}catch(e){}}
+function logDiff(){try{const now=logSnap(),old=LOGS;LOGS=now;if(!old||(typeof synApplying!='undefined'&&synApplying))return;
+ const items=[];new Set([...old.keys(),...now.keys()]).forEach(key=>{const a=old.get(key)??null,b=now.get(key)??null;if(a!==b){const[c,id]=key.split('\u0001');items.push([c,id,a,b])}});if(!items.length)return;
+ let by='النظام';try{if(CU)by=CU.name||CU.id}catch(e){}LOG.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),by,items:items.slice(0,1500)});logSave()}catch(e){console.warn(e)}}
+const sv=()=>{fixKeys();logDiff();try{localStorage.setItem('hr2',JSON.stringify({E,L,O,R,SO,TR,OK,SH,FU,PR,EN,SW,PQ,COV,RV,USR,CFG,v:3}))}catch(e){}if(typeof syncQ=='function')syncQ()};
 const uid=()=>Date.now()+Math.random();
 let cur=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),tab=0;
 const D=s=>new Date(s+'T12:00:00'),iso=d=>d.toISOString().slice(0,10),add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
@@ -410,7 +419,7 @@ function confirmSync(addL,remL,yes,no){const grp=l=>{const m={};l.forEach(([k,d]
 let BK=ld('hr_bk')||[];
 const sb=()=>{while(BK.length){try{localStorage.setItem('hr_bk',JSON.stringify(BK));return true}catch(e){BK.shift()}}return false};
 function bk(why,auto){if(!auto)au('نظام','نسخة احتياطية',why);BK.push({id:uid(),at:Date.now(),why,auto:!!auto,d:JSON.parse(JSON.stringify({E,L,O,R,SO,TR,OK,SH,FU,PR,EN,SW,PQ,COV,RV,USR,CFG,v:3}))});BK=BK.slice(-20);if(!sb())toast('تعذر حفظ النسخة الاحتياطية — حمّل نسخة كملف')}
-const bkApply=d=>{FU=d.FU||{};PR=d.PR||{};EN=d.EN||[];SW=d.SW||[];PQ=d.PQ||[];COV=d.COV||{};RV=d.RV||{};if(d.USR)USR=d.USR;CFG=d.CFG||CFG;E=d.E;L=d.L;O=d.O||{};R=d.R||{};SO=d.SO||{};TR=d.TR||[];OK=d.OK||{};if(d.SH)SH=d.SH};
+const bkApply=d=>{FU=d.FU||{};PR=d.PR||{};EN=d.EN||[];SW=d.SW||[];PQ=d.PQ||[];COV=d.COV||{};RV=d.RV||{};if(d.USR)USR=d.USR;CFG=d.CFG||CFG;if(d.LOG){const m=new Map(LOG.map(x=>[x.id,x]));d.LOG.forEach(x=>m.set(x.id,x));LOG=[...m.values()];logSave()}E=d.E;L=d.L;O=d.O||{};R=d.R||{};SO=d.SO||{};TR=d.TR||[];OK=d.OK||{};if(d.SH)SH=d.SH};
 function bkp(){const f=d=>new Date(d).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium',timeStyle:'short'});
  $('t5').innerHTML=`<tr><th>التاريخ</th><th>السبب</th><th>الموظفون</th><th>الإجازات</th><th class="noex">إجراءات</th></tr>`+[...BK].reverse().map(b=>`<tr><td>${f(b.at)}</td><td style="text-align:right">${esc(b.why)}</td><td>${b.d.E.length}</td><td>${b.d.L.length}</td><td class="noex"><div class="ra">${ra('grn','undo','استعادة',`rstB(${b.id})`)}${ra('gold','dl','تنزيل',`dlB(${b.id})`)}${ra('red','trash','حذف',`delB(${b.id})`)}</div></td></tr>`).join('')||'<tr><td colspan=5>لا توجد نسخ احتياطية</td></tr>'}
 function bkNow(){bk('نسخة يدوية');draw();toast('تم حفظ نسخة احتياطية')}
@@ -439,10 +448,10 @@ function imp(w,rows,sn,ctx){if(w=='em')return impEm([{rows}]);if(w=='pr')return 
    const cells=gc?gc.cols.map(([i,d])=>[d,ck(r[i])]).filter(x=>x[1]!==null):[];if(gc)gc.cols.forEach(([i,d])=>{COV[d]=1});
    let df=shx(v(r,'sh'));if(df<0){const cnt={};cells.forEach(x=>{if(typeof x[1]=='number')cnt[x[1]]=(cnt[x[1]]||0)+1});const t=Object.entries(cnt).sort((p,q)=>q[1]-p[1])[0];df=t?+t[0]:(e?e.h:0)}
    const o={n:nm||e.n,id:id||(e||{}).id||'',s:sec(v(r,'s')||(e||{}).s||sn||''),g:gd(v(r,'g'))||(e||{}).g||'',h:df,sup:v(r,'sup')||(e||{}).sup||'',mgr:v(r,'mgr')||(e||{}).mgr||''};
-   if(e){Object.assign(e,o);X.u++}else{e={k:nk(),...o};E.push(e);X.a++}
+   if(e){if(e.h!==o.h){new Set([...Object.keys(COV),...Object.keys(SO).map(x=>x.split('|')[0])]).forEach(d=>{const key=d+'|'+e.k;if(SO[key]===undefined&&D(d).getDay()<5&&!isHol(d))SO[key]=e.h})}Object.assign(e,o);X.u++}else{e={k:nk(),...o};E.push(e);X.a++}
    cells.forEach(([d,k])=>{const key=d+'|'+e.k;if(k=='L'){if(!onL(e,d))addL.push([e.k,d]);return}
     if(onL(e,d))remL.push([e.k,d]);X.dd++;
-    if(k=='N')SO[key]='NONE';else if(k=='W'){if(D(d).getDay()>=5)delete SO[key];else SO[key]='WO'}else{if(k==e.h&&D(d).getDay()<5)delete SO[key];else SO[key]=k}})});
+    if(k=='N')SO[key]='NONE';else if(k=='W'){if(D(d).getDay()>=5)delete SO[key];else SO[key]='WO'}else SO[key]=k})});
   return ctx?undefined:finSh(X,sn)}
  const seenAt=new Set();body.forEach(r=>{const e=find(r);if(e&&v(r,'sup'))e.sup=v(r,'sup');if(out(r)){ex++;return}
   if(w=='lv'){const f=nd(v(r,'f')),t=nd(v(r,'t'))||f;if(!e){sk++;skE++;return}if(!f||t<f){sk++;return}L.push({i:uid(),e:e.k,f,t,r:v(r,'r')||undefined});a++}
@@ -712,7 +721,7 @@ function home(num,tb){if(!$('home'))return;const st=[[EA().length,'إجمالي 
  $('home').innerHTML='<div class="hs">'+st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')+'</div><h2 class="hh2">أقسام البرنامج</h2><div class="hg">'+tb.map((t,i)=>`<button class="hc" onclick="tab=${i};document.body.classList.remove('hm');document.body.classList.add('pg');scrollTo(0,0);draw()"><i class="i3 ${t[1]}"><svg><use href="#${t[2]}"/></svg></i><strong>${t[0]}</strong><p>${HD[i]||''}</p><em>${num[i]} ${t[3]}</em></button>`).join('')+'</div>'}
 document.querySelectorAll('.panel .ph').forEach(h=>h.insertAdjacentHTML('beforeend','<button class="hb noex" onclick="goHome()">🏠 الرئيسية</button>'));
 document.querySelector('.hero').insertAdjacentHTML('beforeend','<div class="ha"><button class="gb" onclick="$(\'abd\').showModal()">ℹ حول البرنامج</button><button class="gb o" onclick="inst()">⬇ تثبيت التطبيق</button></div>');
-document.body.insertAdjacentHTML('beforeend','<dialog id="abd"><h2>حول البرنامج</h2><p><b>نظام إدارة الموارد البشرية — مركز الاتصال الموحد بالأحساء</b><br>الإصدار 41</p><p>منظومة متكاملة لإدارة شؤون موظفي مركز الاتصال: جدولة الورديات، الإجازات، الحضور والغياب، القوى التشغيلية، بيانات الموظفين، احتساب الترقيات، الاستئذان وتبديل الورديات، مع تقارير وإقرارات جاهزة للطباعة والتصدير.</p><b>أبرز المزايا</b><ul><li>جداول ورديات وإجازات ذكية تنعكس تلقائياً على الحضور والقوى التشغيلية.</li><li>تصدير Excel وPDF وPowerPoint بتنسيق موحّد (وبنفس قالب ملف الاستيراد حيث يلزم).</li><li>تقارير غياب بتصنيف الأسباب وخطط المعالجة.</li><li>سحب الإجازات من صور وملفات PDF.</li><li>سجل تغييرات ونسخ احتياطية واستعادة.</li></ul><b>الخصوصية</b><p>تُحفظ البيانات على جهازك داخل المتصفح ولا تُرسل لأي خادم. خذ نسخة احتياطية بشكل دوري.</p><b>التثبيت كتطبيق</b><ul><li>كمبيوتر/لابتوب (Chrome أو Edge): أيقونة التثبيت في شريط العنوان أو زر «تثبيت التطبيق».</li><li>أندرويد: قائمة المتصفح ← «تثبيت التطبيق».</li><li>آيفون/آيباد (Safari): مشاركة ← «إضافة إلى الشاشة الرئيسية».</li><li>يلزم فتح البرنامج عبر رابط HTTPS (استضافة) ليعمل التثبيت.</li></ul><div class="fa"><button class="gb" onclick="inst()">تثبيت التطبيق</button><button class="gb o" style="color:#8a6500;border-color:#8a6500" onclick="$(\'abd\').close()">إغلاق</button></div></dialog>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="abd"><h2>حول البرنامج</h2><p><b>نظام إدارة الموارد البشرية — مركز الاتصال الموحد بالأحساء</b><br><b>رقم الإصدار: 42</b><br>تاريخ التعديل الأخير: <b>2026-12-28</b></p><p>منظومة متكاملة لإدارة شؤون موظفي مركز الاتصال: جدولة الورديات، الإجازات، الحضور والغياب، القوى التشغيلية، بيانات الموظفين، احتساب الترقيات، الاستئذان وتبديل الورديات، مع تقارير وإقرارات جاهزة للطباعة والتصدير.</p><b>أبرز المزايا</b><ul><li>جداول ورديات وإجازات ذكية تنعكس تلقائياً على الحضور والقوى التشغيلية.</li><li>تصدير Excel وPDF وPowerPoint بتنسيق موحّد (وبنفس قالب ملف الاستيراد حيث يلزم).</li><li>تقارير غياب بتصنيف الأسباب وخطط المعالجة.</li><li>سحب الإجازات من صور وملفات PDF.</li><li>سجل تغييرات ونسخ احتياطية واستعادة.</li></ul><b>الخصوصية</b><p>تُحفظ البيانات على جهازك داخل المتصفح ولا تُرسل لأي خادم. خذ نسخة احتياطية بشكل دوري.</p><b>التثبيت كتطبيق</b><ul><li>كمبيوتر/لابتوب (Chrome أو Edge): أيقونة التثبيت في شريط العنوان أو زر «تثبيت التطبيق».</li><li>أندرويد: قائمة المتصفح ← «تثبيت التطبيق».</li><li>آيفون/آيباد (Safari): مشاركة ← «إضافة إلى الشاشة الرئيسية».</li><li>يلزم فتح البرنامج عبر رابط HTTPS (استضافة) ليعمل التثبيت.</li></ul><div class="fa"><button class="gb" onclick="inst()">تثبيت التطبيق</button><button class="gb o" style="color:#8a6500;border-color:#8a6500" onclick="$(\'abd\').close()">إغلاق</button></div></dialog>');
 let DIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
 function inst(){if(DIP){DIP.prompt();DIP=null}else{if(!$('abd').open)$('abd').showModal();toast(location.protocol=='file:'?'التثبيت يتطلب فتح البرنامج عبر رابط HTTPS (استضافة)':'استخدم قائمة المتصفح ← تثبيت التطبيق')}}
 if('serviceWorker' in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -962,7 +971,7 @@ const SYN=()=>Object.assign({url:SB_URL,key:SB_KEY,room:'',on:false,ts:0,dirty:f
 let synT=null,synApplying=false,synBusy=false,synSending=false;
 async function rpc(c,fn,args){const h={apikey:c.key,'Content-Type':'application/json'};if(c.key.startsWith('eyJ'))h.Authorization='Bearer '+c.key;
  const r=await fetch(c.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(Object.assign({p_code:c.room},args))});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-const synState=()=>({E,L,O,R,SO,TR,OK,SH,FU,PR,EN,SW,PQ,COV,RV,USR,CFG,v:3});
+const synState=()=>({LOG,E,L,O,R,SO,TR,OK,SH,FU,PR,EN,SW,PQ,COV,RV,USR,CFG,v:3});
 function synUI(st,m){const t={ok:'✔ متزامن',pending:'… بانتظار الرفع',sync:'⟳ جارٍ المزامنة',err:'⚠ خطأ في الاتصال',off:'غير مفعّل'}[st]||'';const b=$('syb');if(b)b.querySelector('small').textContent=t;const d=$('syst');if(d)d.textContent=t+(m?' — '+m:'')}
 function syncQ(){const c=SYN();if(!c.on||synApplying)return;c.dirty=true;synSave(c);clearTimeout(synT);synUI('pending');synT=setTimeout(synPush,1500)}
 async function synPush(){let c=SYN();if(!c.on)return;if(synSending){clearTimeout(synT);synT=setTimeout(synPush,1000);return}synT=null;synSending=true;let clash=false;
@@ -1269,23 +1278,29 @@ let TSS=null,TSR=[];
 const nmS=s=>(typeof SNM!='undefined'&&SNM[s])||SD[s]||s||'—';
 const sset=(e,w)=>{const c=new Set();days(w).forEach(d=>{if(eff(e,d)=='S')c.add(hh(e,d))});return ORD().filter(i=>c.has(i))};
 const lab2=a=>a.map(x=>SH[x]).join(' + ');
-function tsCalc(){const from=wkStart($('tsw').value||cur),to=$('tsz').value||add(from,6),rows=[];
- for(let w=from,n=0;w<=to&&n<53;w=add(w,7),n++)EA().forEach(e=>{if(TSS&&!TSS.has(e.s))return;const b=sset(e,w);if(!b.length)return;let a=[],p=w;for(let i=0;i<4&&!a.length;i++){p=add(p,-7);a=sset(e,p)}if(a.length&&a.join()!=b.join())rows.push({e,a,b,w,p})});
- return rows.sort((x,y)=>x.w.localeCompare(y.w)||String(x.e.s).localeCompare(String(y.e.s))||x.e.n.localeCompare(y.e.n))}
+const wdn2=d=>D(d).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long'});
+const usual=(e,w,pref)=>{const c={};days(w).forEach(d=>{if(eff(e,d)=='S'){const x=hh(e,d);c[x]=(c[x]||0)+1}});const k=Object.keys(c).map(Number);if(!k.length)return null;const top=Math.max(...k.map(x=>c[x])),best=k.filter(x=>c[x]==top);return best.includes(pref)?pref:best[0]};
+function tsCalc(){const f0=$('tsw').value||cur,from=wkStart(f0),to=$('tsz').value||add(from,6),rows=[];
+ for(let w=from,n=0;w<=to&&n<53;w=add(w,7),n++)EA().forEach(e=>{if(TSS&&!TSS.has(e.s))return;
+  let P=null,p=w;for(let i=0;i<4&&P===null;i++){p=add(p,-7);P=usual(e,p)}const M=usual(e,w,P);if(M===null)return;
+  if(P!==null&&P!==M)rows.push({e,w,d:'',a:P,b:M});
+  days(w).forEach(d=>{if(d<f0||d>to||eff(e,d)!='S')return;const x=hh(e,d);if(x!==M)rows.push({e,w,d,a:M,b:x})})});
+ return rows.sort((x,y)=>(x.d||x.w).localeCompare(y.d||y.w)||String(x.e.s).localeCompare(String(y.e.s))||x.e.n.localeCompare(y.e.n))}
+const tsCells=r=>r.d?['يوم واحد',wdn2(r.d),r.d]:['كامل الأسبوع','من '+wdn2(r.w),r.w+' إلى '+add(r.w,6)];
 function tsSecs(){const secs=[...new Set(EA().map(e=>e.s))];
  $('tsx').innerHTML='<label style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="tsall" style="width:auto" '+(TSS?'':'checked')+'>كل القطاعات</label>'+secs.map(s=>`<label style="display:inline-flex;gap:5px;align-items:center;font-weight:400"><input type="checkbox" class="tsc" value="${h(s)}" style="width:auto" ${!TSS||TSS.has(s)?'checked':''}>${h(nmS(s))}</label>`).join('');
  $('tsall').onchange=ev=>{TSS=ev.target.checked?null:new Set();tsSecs();tsDraw()};
  $('tsx').querySelectorAll('.tsc').forEach(c=>c.onchange=()=>{const v=[...$('tsx').querySelectorAll('.tsc:checked')].map(x=>x.value);TSS=v.length==secs.length?null:new Set(v);tsSecs();tsDraw()})}
 function tsDraw(){const to=$('tsz').value,from=$('tsw').value,bad=from&&to&&to<from,rows=TSR=bad?[]:tsCalc();
  $('tsi').textContent='تغيّر دوامهم: '+new Set(rows.map(r=>r.e.k)).size+' موظف — عدد التغييرات: '+rows.length;
- $('tsr').innerHTML=bad?'<p>تاريخ «إلى» قبل تاريخ «من».</p>':rows.length?box('<tr><th>الأسبوع</th><th>الرقم</th><th>الاسم</th><th>القطاع</th><th>الوردية السابقة</th><th>الوردية الحالية</th><th>تعديل</th></tr>'+rows.map((r,i)=>`<tr><td>${r.w}</td><td>${h(r.e.id||'—')}</td><td class="nm">${h(r.e.n)}</td><td>${h(nmS(r.e.s))}</td><td>${lab2(r.a)}</td><td><b>${lab2(r.b)}</b></td><td><select id="tsv${i}" style="width:auto">${opts(r.b[0])}</select> <button type="button" class="b tss" data-i="${i}">حفظ</button></td></tr>`).join('')):'<p>لا يوجد تغيير في هذه الفترة، أو لا يوجد جدول ورديات للأسابيع السابقة.</p>';
- $('tsr').querySelectorAll('.tss').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.i];set(r.e.k,+$('tsv'+b.dataset.i).value,'تعديل',r.w)})}
+ $('tsr').innerHTML=bad?'<p>تاريخ «إلى» قبل تاريخ «من».</p>':rows.length?box('<tr><th>نوع التغيير</th><th>اليوم</th><th>التاريخ</th><th>الرقم</th><th>الاسم</th><th>القطاع</th><th>من وردية</th><th>إلى وردية</th><th>تعديل</th></tr>'+rows.map((r,i)=>`<tr>${tsCells(r).map(c=>`<td>${c}</td>`).join('')}<td>${h(r.e.id||'—')}</td><td class="nm">${h(r.e.n)}</td><td>${h(nmS(r.e.s))}</td><td>${SH[r.a]}</td><td><b>${SH[r.b]}</b></td><td><select id="tsv${i}" style="width:auto">${opts(r.b)}</select> <button type="button" class="b tss" data-i="${i}">حفظ</button></td></tr>`).join('')):'<p>لا يوجد تغيير في هذه الفترة.</p>';
+ $('tsr').querySelectorAll('.tss').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.i];set(r.e.k,+$('tsv'+b.dataset.i).value,'تعديل',r.w,r.d)})}
 TTL.tsk='تقرير تسكين الموظفين';if(typeof FN=='object')FN.tsk='shift_changes';
-EX.tsk=()=>[['الأسبوع','الرقم','الاسم','الاسم (عربي)','القطاع','الوردية السابقة','الوردية الحالية'],...tsCalc().map(r=>[r.w,r.e.id||'',r.e.n,(r.e.x||{}).ar||'',nmS(r.e.s),lab2(r.a),lab2(r.b)])];
-function set(k,v,what,wk){const w=wk||wkStart($('tsw').value||cur);if(!wrOK()){toast('لا تملك صلاحية التعديل');return}
+EX.tsk=()=>[['نوع التغيير','اليوم','التاريخ','الرقم','الاسم','الاسم (عربي)','القطاع','من وردية','إلى وردية'],...tsCalc().map(r=>[...tsCells(r),r.e.id||'',r.e.n,(r.e.x||{}).ar||'',nmS(r.e.s),SH[r.a],SH[r.b]])];
+function set(k,v,what,wk,day){const w=wk||wkStart($('tsw').value||cur);if(!wrOK()){toast('لا تملك صلاحية التعديل');return}
  const i=EN.findIndex(e=>e.k==k);if(i>=0)E.push(EN.splice(i,1)[0]);
  const e=E.find(x=>x.k==k);if(!e)return;let n=0;
- days(w).forEach((d,j)=>{const so=SO[d+'|'+k];if(onL(e,d)||so=='WO'||(j>=5&&typeof so!='number'))return;applyDay(k,d,v);if(Object.keys(COV).length)COV[d]=COV[d]||1;n++});
+ days(w).forEach((d,j)=>{if(day&&d!=day)return;const so=SO[d+'|'+k];if(onL(e,d)||so=='WO'||(j>=5&&typeof so!='number')||(!day&&isHol(d)&&typeof so!='number'))return;applyDay(k,d,v);if(Object.keys(COV).length)COV[d]=COV[d]||1;n++});
  if(!n){toast('لا توجد أيام عمل لتعديلها (إجازة أو راحة طوال الأسبوع)');return}
  au(what,'تسكين الموظفين',e.n+' — '+w+' → '+SH[v]);sv2();toast('تم الحفظ');tsDraw()}
 window.tsOpen=()=>{$('tsw').value=wkStart(cur);$('tsz').value=add(wkStart(cur),6);$('tse').innerHTML=EA().slice().sort((a,b)=>a.n.localeCompare(b.n)).map(e=>`<option value="${e.k}">${h((e.id||'—')+' — '+e.n)}</option>`).join('');$('tsh').innerHTML=opts();tsSecs();tsDraw();$('tsd').showModal()};
@@ -1383,4 +1398,36 @@ $('tl0').insertAdjacentHTML('beforeend',ib('gold','clock','العطل الرسم
 draw();
 })();
 </script>
+<script>
+/* ===== v55: سجل التغييرات (40 يوماً مع الاسترجاع) + حول البرنامج ===== */
+(function(){
+const h=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CN={E:'موظف',EN:'موظف',L:'إجازة/استئذان',O:'حضور',R:'سبب',SO:'وردية يوم',SW:'تبديل وردية',PQ:'طلب استئذان',FU:'متابعة',PR:'ترقية',COV:'تغطية الجدول',RV:'مراجعة',OK:'اعتماد',USR:'مستخدم',CFG:'إعدادات'};
+document.body.insertAdjacentHTML('beforeend','<dialog id="x5lgd" style="width:min(940px,96vw)"><h3 style="margin-top:0">سجل التغييرات</h3><p>تُحفظ الحركات 40 يوماً ثم تُحذف تلقائياً.</p><div class="bar"><input id="x5lgq" placeholder="بحث بالمستخدم أو الموظف أو التاريخ"></div><div id="x5lgr" style="max-height:60vh;overflow:auto"></div><div class="fa"><button type="button" class="b g" id="x5lgc">إغلاق</button></div></dialog>');
+const who=(c,id)=>{const k=c=='E'||c=='EN'?+id:['SO','O','R'].includes(c)?+String(id).split('|')[1]:['PR','FU','RV'].includes(c)?+id:0;const e=EA().find(x=>x.k==k);return e?((e.x||{}).ar||e.n):''};
+const val=(c,j)=>{if(j==null)return'—';let v;try{v=JSON.parse(j)}catch(x){return j}
+ if(c=='SO')return typeof v=='number'?SH[v]:v;if(c=='E'||c=='EN')return((v.x||{}).ar||v.n||'')+' ('+(v.id||'—')+')';if(c=='L')return((EA().find(x=>x.k==v.e)||{}).n||'')+' '+v.f+' → '+v.t;if(c=='USR')return v.name+(v.on===false?' (موقوف)':'');return typeof v=='object'?JSON.stringify(v).slice(0,60):String(v)};
+const line=it=>{const[c,id,a,b]=it,n=who(c,id);if((c=='E'||c=='EN')&&a&&b){let x={},y={};try{x=JSON.parse(a);y=JSON.parse(b)}catch(e){}const f=o=>({...o,...(o.x||{}),x:undefined}),p=f(x),q=f(y),nm={h:'الوردية الافتراضية',n:'الاسم',id:'الرقم',s:'القطاع',g:'الجنس',sup:'المشرف',mgr:'المدير',nid:'الهوية',ar:'الاسم العربي'},d=[...new Set([...Object.keys(p),...Object.keys(q)])].filter(k=>String(p[k]??'')!==String(q[k]??''));return'موظف: '+n+' — '+d.map(k=>(nm[k]||k)+': '+(k=='h'?SH[p[k]]:p[k]||'—')+' ← '+(k=='h'?SH[q[k]]:q[k]||'—')).join('، ')}
+ return(CN[c]||c)+(n?': '+n:'')+(['SO','O','R'].includes(c)?' ('+String(id).split('|')[0]+')':'')+' — '+val(c,a)+' ← '+val(c,b)};
+function draw2(){const q=$('x5lgq').value.trim();LOG=LOG.filter(x=>Date.now()-x.at<40*864e5);
+ const rows=LOG.slice().sort((a,b)=>b.at-a.at).map(x=>({x,t:new Date(x.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn'),l:x.items.slice(0,30).map(line)})).filter(r=>!q||(r.x.by+' '+r.t+' '+r.l.join(' ')).includes(q)).slice(0,200);
+ $('x5lgr').innerHTML=rows.map(r=>`<div style="border:1px solid #d5dee4;border-radius:10px;padding:8px;margin-bottom:8px"><b>${h(r.x.by)}</b> — ${r.t} — ${r.x.items.length} تغيير<br>${r.l.map(h).join('<br>')}${r.x.items.length>30?'<br>…':''}<div class="fa"><button type="button" class="b lgu" data-i="${r.x.id}">استرجاع</button><button type="button" class="b g lge" data-i="${r.x.id}">تعديل</button></div></div>`).join('')||'<p>لا توجد حركات مسجلة بعد.</p>';
+ $('x5lgr').querySelectorAll('.lgu').forEach(b=>b.onclick=()=>undo(b.dataset.i));$('x5lgr').querySelectorAll('.lge').forEach(b=>b.onclick=()=>editIt(b.dataset.i))}
+function undo(i){const x=LOG.find(y=>y.id==i);if(!x)return;const items=x.items.filter(it=>it[0]!='USR');if(!items.length)return toast('حسابات المستخدمين تُعدَّل من شاشة المستخدمين');
+ const now=logSnap(),moved=items.filter(([c,id,a,b])=>(now.get(c+'\u0001'+id)??null)!==b).length;
+ if(!confirm('استرجاع '+items.length+' تغيير إلى ما قبله؟'+(moved?'\n\nتنبيه: '+moved+' منها تغيّرت مرة أخرى بعد ذلك وسيتم استبدالها.':'')))return;
+ bk('قبل استرجاع من سجل التغييرات');
+ const arr={E:[()=>E,v=>E=v,'k'],EN:[()=>EN,v=>EN=v,'k'],L:[()=>L,v=>L=v,'i'],SW:[()=>SW,v=>SW=v,'i'],PQ:[()=>PQ,v=>PQ=v,'i']},obj={O,R,SO,FU,PR,COV,RV,OK};
+ items.forEach(([c,id,a])=>{if(arr[c]){const[g,set,key]=arr[c],list=g().filter(o=>String(o[key]??o.id)!=id);if(a!=null)list.push(JSON.parse(a));set(list)}else if(obj[c]){if(a==null)delete obj[c][id];else obj[c][id]=JSON.parse(a)}else if(c=='CFG'&&a!=null)CFG=JSON.parse(a)});
+ au('استرجاع','سجل التغييرات',items.length+' تغيير');sv2();draw2();toast('تم الاسترجاع')}
+function editIt(i){const x=LOG.find(y=>y.id==i);if(!x)return;const[c,id]=x.items[0];$('x5lgd').close();
+ if(c=='E'||c=='EN'){if(EA().some(e=>e.k==id))empForm2(+id);else toast('الموظف محذوف — استرجعه أولاً')}
+ else if(c=='L')alOpen();else if(c=='SO'){cur=String(id).split('|')[0];tab=0;document.body.classList.remove('hm');draw();tsOpen()}
+ else if(c=='O'||c=='R'){cur=String(id).split('|')[0];tab=3;document.body.classList.remove('hm');draw()}else toast('عدّلها من الشاشة الخاصة بها')}
+window.lgOpen=()=>{if(!(CU&&CU.role=='owner'))return deny();$('x5lgq').value='';draw2();$('x5lgd').showModal()};
+$('x5lgq').oninput=draw2;$('x5lgc').onclick=()=>$('x5lgd').close();
+$('lo2').insertAdjacentHTML('beforebegin','<button class="tab" onclick="lgOpen()"><span><strong>سجل التغييرات</strong><small>آخر 40 يوماً مع الاسترجاع</small></span></button>');
+})();
+</script>
+<script>LOGS=logSnap();</script>
 </body></html>
