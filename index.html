@@ -228,7 +228,7 @@ let L=S.L||[].map((x,i)=>({i:i+1,e:K(x[0]),f:x[1],t:x[2]}));
 let O=S.O||{},R=S.R||{},SO=S.SO||{},TR=S.TR||[],OK=S.OK||{};let FU=S.FU||{},PR=S.PR||{},EN=S.EN||[],SW=S.SW||[],PQ=S.PQ||[],COV=S.COV||{},RV=S.RV||{},USR=S.USR||[],CFG=S.CFG||{};
 function fixKeys(){const all=E.concat(EN),ok=k=>Number.isInteger(+k)&&+k>0,seen=new Set();let max=Math.max(0,...all.map(x=>ok(x.k)?+x.k:0)),n=0;const nd=e=>String((e.x||{}).nid||'').replace(/\D/g,'');
  all.forEach(e=>{const old=e.k;if(ok(old)&&!seen.has(+old)){seen.add(+old);if(typeof old!='number')e.k=+old;return}e.k=++max;seen.add(e.k);n++;if(typeof USR!='undefined')USR.forEach(u=>{if(u.emp===old&&nd(e)&&u.id==nd(e))u.emp=e.k})});return n}
-const APPV='45',APPD='2027-01-01';var LOG=(()=>{try{return JSON.parse(localStorage.getItem('hr_log'))||[]}catch(e){return[]}})(),LOGS=null;
+const APPV='49',APPD='2027-01-01';var LOG=(()=>{try{return JSON.parse(localStorage.getItem('hr_log'))||[]}catch(e){return[]}})(),LOGS=null;
 function logSnap(){const m=new Map(),put=(c,id,v)=>m.set(c+'\u0001'+id,JSON.stringify(v));
  [['E',E,'k'],['EN',EN,'k'],['L',L,'i'],['SW',SW,'i'],['PQ',PQ,'i']].forEach(([c,a,k])=>a.forEach(o=>put(c,o[k]??o.id,o)));
  USR.forEach(u=>put('USR',u.id,{name:u.name,role:u.role,on:u.on,perms:u.perms}));
@@ -737,7 +737,7 @@ function home(num,tb){if(!$('home'))return;const st=[[EA().length,'إجمالي 
  $('home').innerHTML='<div class="hs">'+st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')+'</div><h2 class="hh2">أقسام البرنامج</h2><div class="hg">'+tb.map((t,i)=>`<button class="hc" onclick="tab=${i};document.body.classList.remove('hm');document.body.classList.add('pg');scrollTo(0,0);draw()"><i class="i3 ${t[1]}"><svg><use href="#${t[2]}"/></svg></i><strong>${t[0]}</strong><p>${HD[i]||''}</p><em>${num[i]} ${t[3]}</em></button>`).join('')+'</div>'}
 document.querySelectorAll('.panel .ph').forEach(h=>h.insertAdjacentHTML('beforeend','<button class="hb noex" onclick="goHome()">🏠 الرئيسية</button>'));
 document.querySelector('.hero').insertAdjacentHTML('beforeend','<div class="ha"><button class="gb" onclick="$(\'abd\').showModal()">ℹ حول البرنامج</button><button class="gb o" onclick="inst()">⬇ تثبيت التطبيق</button></div>');
-document.body.insertAdjacentHTML('beforeend','<dialog id="abd"><h2>حول البرنامج</h2><p><b>نظام إدارة الموارد البشرية — مركز الاتصال الموحد بالأحساء</b><br><b>رقم الإصدار: 45</b><br>تاريخ التعديل الأخير: <b>2027-01-01</b></p><p>منظومة متكاملة لإدارة شؤون موظفي مركز الاتصال: جدولة الورديات، الإجازات، الحضور والغياب، القوى التشغيلية، بيانات الموظفين، احتساب الترقيات، الاستئذان وتبديل الورديات، مع تقارير وإقرارات جاهزة للطباعة والتصدير.</p><b>أبرز المزايا</b><ul><li>جداول ورديات وإجازات ذكية تنعكس تلقائياً على الحضور والقوى التشغيلية.</li><li>تصدير Excel وPDF وPowerPoint بتنسيق موحّد (وبنفس قالب ملف الاستيراد حيث يلزم).</li><li>تقارير غياب بتصنيف الأسباب وخطط المعالجة.</li><li>سحب الإجازات من صور وملفات PDF.</li><li>سجل تغييرات ونسخ احتياطية واستعادة.</li></ul><b>الخصوصية</b><p>تُحفظ البيانات على جهازك داخل المتصفح ولا تُرسل لأي خادم. خذ نسخة احتياطية بشكل دوري.</p><b>التثبيت كتطبيق</b><ul><li>كمبيوتر/لابتوب (Chrome أو Edge): أيقونة التثبيت في شريط العنوان أو زر «تثبيت التطبيق».</li><li>أندرويد: قائمة المتصفح ← «تثبيت التطبيق».</li><li>آيفون/آيباد (Safari): مشاركة ← «إضافة إلى الشاشة الرئيسية».</li><li>يلزم فتح البرنامج عبر رابط HTTPS (استضافة) ليعمل التثبيت.</li></ul><div class="fa"><button class="gb" onclick="inst()">تثبيت التطبيق</button><button class="gb o" style="color:#8a6500;border-color:#8a6500" onclick="$(\'abd\').close()">إغلاق</button></div></dialog>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="abd"><h2>حول البرنامج</h2><p><b>نظام إدارة الموارد البشرية — مركز الاتصال الموحد بالأحساء</b><br><b>رقم الإصدار: 49</b><br>تاريخ التعديل الأخير: <b>2027-01-01</b></p><p>منظومة متكاملة لإدارة شؤون موظفي مركز الاتصال: جدولة الورديات، الإجازات، الحضور والغياب، القوى التشغيلية، بيانات الموظفين، احتساب الترقيات، الاستئذان وتبديل الورديات، مع تقارير وإقرارات جاهزة للطباعة والتصدير.</p><b>أبرز المزايا</b><ul><li>جداول ورديات وإجازات ذكية تنعكس تلقائياً على الحضور والقوى التشغيلية.</li><li>تصدير Excel وPDF وPowerPoint بتنسيق موحّد (وبنفس قالب ملف الاستيراد حيث يلزم).</li><li>تقارير غياب بتصنيف الأسباب وخطط المعالجة.</li><li>سحب الإجازات من صور وملفات PDF.</li><li>سجل تغييرات ونسخ احتياطية واستعادة.</li></ul><b>الخصوصية</b><p>تُحفظ البيانات على جهازك داخل المتصفح ولا تُرسل لأي خادم. خذ نسخة احتياطية بشكل دوري.</p><b>التثبيت كتطبيق</b><ul><li>كمبيوتر/لابتوب (Chrome أو Edge): أيقونة التثبيت في شريط العنوان أو زر «تثبيت التطبيق».</li><li>أندرويد: قائمة المتصفح ← «تثبيت التطبيق».</li><li>آيفون/آيباد (Safari): مشاركة ← «إضافة إلى الشاشة الرئيسية».</li><li>يلزم فتح البرنامج عبر رابط HTTPS (استضافة) ليعمل التثبيت.</li></ul><div class="fa"><button class="gb" onclick="inst()">تثبيت التطبيق</button><button class="gb o" style="color:#8a6500;border-color:#8a6500" onclick="$(\'abd\').close()">إغلاق</button></div></dialog>');
 let DIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
 function inst(){if(DIP){DIP.prompt();DIP=null}else{if(!$('abd').open)$('abd').showModal();toast(location.protocol=='file:'?'التثبيت يتطلب فتح البرنامج عبر رابط HTTPS (استضافة)':'استخدم قائمة المتصفح ← تثبيت التطبيق')}}
 if('serviceWorker' in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1516,4 +1516,100 @@ const _lv=leaves;leaves=function(){const r=_lv.apply(this,arguments);tbl();retur
 draw();
 })();
 </script>
+<style>
+@media screen{
+.hero{position:relative;overflow:hidden;display:grid!important;grid-template-columns:1fr auto;gap:14px 24px;align-items:center;padding:24px 28px!important;border-radius:24px!important;background:radial-gradient(600px 260px at 8% -20%,rgba(212,175,55,.35),transparent 70%),linear-gradient(120deg,#081b29 0%,#0d2f3f 55%,#0f4a4a 100%)!important;border:1px solid rgba(241,210,122,.35)!important;box-shadow:0 18px 40px rgba(8,27,41,.35)!important}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:repeating-linear-gradient(45deg,#f1d27a 0 1px,transparent 1px 22px),repeating-linear-gradient(-45deg,#f1d27a 0 1px,transparent 1px 22px)}
+.hero::after{content:"";position:absolute;inset:auto 28px 0 28px;height:3px;background:linear-gradient(90deg,transparent,#d4af37,#f7e3a1,#d4af37,transparent)}
+.hero>*{position:relative}
+.hero>#lo{position:absolute;left:16px;top:14px;float:none!important;z-index:2}
+.x6top{grid-column:1/-1;display:flex;gap:16px;align-items:center;padding-left:70px}
+.x6logo{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#f7e3a1,#b8860b);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.hero h1{margin:0!important;font-size:28px!important;line-height:1.35;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.x6sub{color:#f1d27a;font-weight:700;font-size:14px;letter-spacing:.3px}
+.x6hi{grid-column:1}
+.x6hi .pill{display:inline-block;font-size:17px;padding:8px 18px}
+.x6hi .ha{margin-top:14px!important}
+.x6date{grid-column:2;grid-row:2;min-width:290px;text-align:center;padding:14px 18px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(241,210,122,.4);backdrop-filter:blur(8px)}
+.x6date .pill{display:block!important;background:none!important;border:0!important;padding:0!important;margin:0!important}
+.x6date #d1{color:#f1d27a;font-weight:800;font-size:15px}
+.x6date #d2{font-size:24px;font-weight:800;margin:2px 0!important}
+.x6date #d3{font-size:17px;font-weight:700;color:#d9f2ec;border-top:1px solid rgba(241,210,122,.35)!important;padding-top:6px!important;margin-top:4px!important}
+#x6clock{margin-top:6px;font-size:13px;opacity:.8;direction:ltr}
+}
+@media screen and (max-width:720px){.hero{grid-template-columns:1fr;padding:16px!important}.x6top{padding-left:62px;gap:10px}.x6logo{width:44px;height:44px;border-radius:12px}.hero h1{font-size:18px!important}.x6date{grid-column:1;grid-row:auto;min-width:0}.x6date #d2{font-size:20px}}
+</style>
+<script>
+/* ===== v60: الواجهة العلوية والتاريخ الهجري ===== */
+(function(){
+const hero=document.querySelector('header.hero'),h1=hero.querySelector('h1'),hi=$('hi').parentElement,dates=$('d1').parentElement,ha=hero.querySelector('.ha');
+h1.insertAdjacentHTML('beforebegin','<div class="x6top"><div class="x6logo" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#081b29" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/><circle cx="4.5" cy="10" r="1.8"/><circle cx="19.5" cy="10" r="1.8"/></svg></div><div id="x6t"><div class="x6sub">نظام إدارة الموارد البشرية</div></div></div>');
+$('x6t').prepend(h1);
+hi.className='x6hi';if(ha)hi.appendChild(ha);
+dates.className='x6date';dates.insertAdjacentHTML('beforeend','<div id="x6clock"></div>');
+const paint=()=>{const p=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(new Date(cur+'T12:00:00'));$('d3').textContent='🌙 '+p.replace(/\s*هـ\s*$/,'')+' هـ';$('d3').style.display='';
+ const g=$('d2');if(!/م$/.test(g.textContent))g.textContent+=' م';$('d1').textContent=$('d1').textContent.replace('📅 ','')};
+const _d=draw;draw=function(){const r=_d.apply(this,arguments);paint();return r};
+const tick=()=>$('x6clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,15000);
+draw();
+})();
+</script>
+<style>
+@media screen{
+.hero{grid-template-columns:1fr auto auto!important}
+.x6top{grid-column:1/-1!important}
+.x6date{grid-column:3!important;min-width:250px!important}
+.x7att{grid-column:2;grid-row:2;display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(241,210,122,.4);cursor:pointer;font:inherit;color:#fff;text-align:right}
+.x7att:hover,.x7att:focus-visible{border-color:#f7e3a1;background:rgba(255,255,255,.13)}
+.x7att svg{width:128px;height:128px;flex:none}
+.x7att ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;min-width:120px;font-size:14px}
+.x7att li{display:flex;justify-content:space-between;gap:14px}
+.x7att li b{font-size:17px}
+.x7att i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px}
+}
+@media screen and (max-width:1000px){.hero{grid-template-columns:1fr 1fr!important}.x6hi{grid-column:1/-1!important}.x7att{grid-column:1;grid-row:auto;justify-content:center}.x6date{grid-column:2!important;min-width:0!important}}
+@media screen and (max-width:720px){.hero{grid-template-columns:1fr!important}.x7att,.x6date{grid-column:1!important}}
+</style>
+<script>
+/* ===== v61: الواجهة التنفيذية — نسبة الحضور اليوم ===== */
+(function(){
+const hero=document.querySelector('header.hero');
+hero.querySelector('.x6date').insertAdjacentHTML('beforebegin','<button type="button" class="x7att" id="x7att" title="فتح بيان الحضور"></button>');
+const paint=()=>{const st=E.map(e=>stat(e,cur)),m=k=>st.filter(x=>x==k).length,p=m('P')+m('L'),a=m('A'),req=p+a,rate=req?Math.round(p/req*100):null,C=2*Math.PI*52,
+ col=rate===null?'#8aa':rate>=90?'#4fd1a5':rate>=75?'#f2c14e':'#ff7b72';
+ $('x7att').innerHTML=`<svg viewBox="0 0 128 128" role="img" aria-label="نسبة الحضور ${rate===null?'غير متاحة':rate+'%'}"><circle cx="64" cy="64" r="52" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/>${rate?`<circle cx="64" cy="64" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*rate/100} ${C}" transform="rotate(-90 64 64)"/>`:''}<text x="64" y="66" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">${rate===null?'—':rate+'%'}</text><text x="64" y="86" text-anchor="middle" fill="#f1d27a" font-size="12" font-weight="700">${rate===null?'لا يوجد دوام':'نسبة الحضور'}</text></svg><ul>${[['#4fd1a5','حاضر',p],['#f2c14e','منهم متأخر',m('L')],['#ff7b72','غائب',a],['#f5b08a','إجازة',m('LEAVE')],['#9fb3c1','راحة',m('WO')]].map(x=>`<li><span><i style="background:${x[0]}"></i>${x[1]}</span><b>${x[2]}</b></li>`).join('')}</ul>`};
+$('x7att').onclick=()=>{if(!GROUPS.some(g=>g.m.includes(3)&&mem(g).includes(3)))return deny();tab=3;document.body.classList.remove('hm');draw()};
+const _d=draw;draw=function(){const r=_d.apply(this,arguments);paint();return r};
+const _h=home;home=function(){const r=_h.apply(this,arguments);paint();return r};
+draw();
+})();
+</script>
+<style>
+@media screen{
+:root{--m-green:#0d3c29;--m-teal:#158285;--m-orange:#f29222;--m-soft:#eef6f5}
+body{background:#f4f8f7!important}
+.hero{background:linear-gradient(120deg,var(--m-green) 0%,#0f5c52 55%,var(--m-teal) 100%)!important;border:1px solid rgba(21,130,133,.5)!important;box-shadow:0 16px 34px rgba(13,60,41,.28)!important}
+.hero::before{opacity:.05!important;background-image:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 22px),repeating-linear-gradient(-45deg,#fff 0 1px,transparent 1px 22px)!important}
+.hero::after{height:4px!important;background:linear-gradient(90deg,var(--m-teal),#7ab648,var(--m-orange))!important}
+.x6logo{background:#fff!important}.x6logo svg{stroke:var(--m-teal)!important}
+.x6sub,.x6date #d1,.x7att text:last-of-type{color:#ffc477!important;fill:#ffc477}
+.hero .pill,.x6date,.x7att{border-color:rgba(255,255,255,.28)!important}
+.hero .pill b,.hero .pill span,.hero .pill strong{color:#ffc477!important}
+.hero .ha .gb{background:#fff!important;color:var(--m-green)!important;box-shadow:0 3px 0 rgba(0,0,0,.2)!important;border-color:#fff!important}
+.hero .ha .gb.o{background:transparent!important;color:#fff!important}
+html body .wrap aside.side.side{background:linear-gradient(180deg,var(--m-green),#0f4d3f)!important;border-color:rgba(255,255,255,.15)!important}
+aside.side small{color:#bfe0da!important}
+aside.side .on{background:var(--m-teal)!important}
+#mnav{background:var(--m-green)!important;border-top:3px solid var(--m-orange)!important}
+#mnav button.on{background:var(--m-teal)!important;color:#fff!important}
+.msg span{background:var(--m-teal)!important;color:#fff!important}
+#home .hs>*{border-color:#cfe5e3!important}#home .hs b,#home .hs strong{color:var(--m-teal)!important}
+#home .hc{border-top-color:var(--m-teal)!important}
+#home .hc .mm span{background:var(--m-soft)!important;color:var(--m-green)!important}
+#home h2,h3.hh{color:var(--m-green)!important}
+.b:not(.g):not(.rd){background:var(--m-teal)!important;border-color:var(--m-teal)!important;color:#fff!important}
+th{background:var(--m-green)!important;color:#fff!important}
+.tab.on,.tabs .on{background:var(--m-teal)!important;color:#fff!important;border-color:var(--m-teal)!important}
+}
+</style>
 </body></html>
