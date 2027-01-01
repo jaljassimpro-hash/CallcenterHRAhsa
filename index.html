@@ -228,7 +228,7 @@ let L=S.L||[].map((x,i)=>({i:i+1,e:K(x[0]),f:x[1],t:x[2]}));
 let O=S.O||{},R=S.R||{},SO=S.SO||{},TR=S.TR||[],OK=S.OK||{};let FU=S.FU||{},PR=S.PR||{},EN=S.EN||[],SW=S.SW||[],PQ=S.PQ||[],COV=S.COV||{},RV=S.RV||{},USR=S.USR||[],CFG=S.CFG||{};
 function fixKeys(){const all=E.concat(EN),ok=k=>Number.isInteger(+k)&&+k>0,seen=new Set();let max=Math.max(0,...all.map(x=>ok(x.k)?+x.k:0)),n=0;const nd=e=>String((e.x||{}).nid||'').replace(/\D/g,'');
  all.forEach(e=>{const old=e.k;if(ok(old)&&!seen.has(+old)){seen.add(+old);if(typeof old!='number')e.k=+old;return}e.k=++max;seen.add(e.k);n++;if(typeof USR!='undefined')USR.forEach(u=>{if(u.emp===old&&nd(e)&&u.id==nd(e))u.emp=e.k})});return n}
-const APPV='49',APPD='2027-01-01';var LOG=(()=>{try{return JSON.parse(localStorage.getItem('hr_log'))||[]}catch(e){return[]}})(),LOGS=null;
+const APPV='50',APPD='2027-01-01';var LOG=(()=>{try{return JSON.parse(localStorage.getItem('hr_log'))||[]}catch(e){return[]}})(),LOGS=null;
 function logSnap(){const m=new Map(),put=(c,id,v)=>m.set(c+'\u0001'+id,JSON.stringify(v));
  [['E',E,'k'],['EN',EN,'k'],['L',L,'i'],['SW',SW,'i'],['PQ',PQ,'i']].forEach(([c,a,k])=>a.forEach(o=>put(c,o[k]??o.id,o)));
  USR.forEach(u=>put('USR',u.id,{name:u.name,role:u.role,on:u.on,perms:u.perms}));
@@ -425,7 +425,7 @@ function confirmSync(addL,remL,yes,no){const grp=l=>{const m={};l.forEach(([k,d]
 let BK=ld('hr_bk')||[];
 const sb=()=>{while(BK.length){try{localStorage.setItem('hr_bk',JSON.stringify(BK));return true}catch(e){BK.shift()}}return false};
 function bk(why,auto){if(!auto)au('نظام','نسخة احتياطية',why);BK.push({id:uid(),at:Date.now(),why,auto:!!auto,d:JSON.parse(JSON.stringify({E,L,O,R,SO,TR,OK,SH,FU,PR,EN,SW,PQ,COV,RV,USR,CFG,v:3}))});BK=BK.slice(-20);if(!sb())toast('تعذر حفظ النسخة الاحتياطية — حمّل نسخة كملف')}
-const bkApply=d=>{FU=d.FU||{};PR=d.PR||{};EN=d.EN||[];SW=d.SW||[];PQ=d.PQ||[];COV=d.COV||{};RV=d.RV||{};if(d.USR)USR=d.USR;CFG=d.CFG||CFG;if(d.LOG){const m=new Map(LOG.map(x=>[x.id,x]));d.LOG.forEach(x=>m.set(x.id,x));LOG=[...m.values()];logSave()}E=d.E;L=d.L;O=d.O||{};R=d.R||{};SO=d.SO||{};TR=d.TR||[];OK=d.OK||{};if(d.SH)SH=d.SH};
+const bkApply=d=>{FU=d.FU||{};PR=d.PR||{};EN=d.EN||[];SW=d.SW||[];PQ=d.PQ||[];COV=d.COV||{};RV=d.RV||{};if(d.USR)USR=d.USR;CFG=d.CFG||CFG;if(d.AL){const k=x=>x.t+'|'+x.u+'|'+x.a+'|'+x.o+'|'+x.d,m=new Map(AL.map(x=>[k(x),x]));d.AL.forEach(x=>m.set(k(x),x));AL=[...m.values()].sort((a,b)=>a.t-b.t).slice(-3000);try{localStorage.setItem('hr_al',JSON.stringify(AL))}catch(e){}}if(d.LOG){const m=new Map(LOG.map(x=>[x.id,x]));d.LOG.forEach(x=>m.set(x.id,x));LOG=[...m.values()];logSave()}E=d.E;L=d.L;O=d.O||{};R=d.R||{};SO=d.SO||{};TR=d.TR||[];OK=d.OK||{};if(d.SH)SH=d.SH};
 function bkp(){const f=d=>new Date(d).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium',timeStyle:'short'});
  $('t5').innerHTML=`<tr><th>التاريخ</th><th>السبب</th><th>الموظفون</th><th>الإجازات</th><th class="noex">إجراءات</th></tr>`+[...BK].reverse().map(b=>`<tr><td>${f(b.at)}</td><td style="text-align:right">${esc(b.why)}</td><td>${b.d.E.length}</td><td>${b.d.L.length}</td><td class="noex"><div class="ra">${ra('grn','undo','استعادة',`rstB(${b.id})`)}${ra('gold','dl','تنزيل',`dlB(${b.id})`)}${ra('red','trash','حذف',`delB(${b.id})`)}</div></td></tr>`).join('')||'<tr><td colspan=5>لا توجد نسخ احتياطية</td></tr>'}
 function bkNow(){bk('نسخة يدوية');draw();toast('تم حفظ نسخة احتياطية')}
@@ -480,7 +480,7 @@ async function xlsSh(){const ds=shDays(),wb=new ExcelJS.Workbook(),NM={'SD-EX':'
  dl(new Blob([await XB(wb)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),TTL.sh+rng()+'_'+cur0()+'.xlsx');toast('تم تصدير جدول الورديات بتنسيق نموذج الاستيراد')}
 /* ===== audit log ===== */
 let AL=ld('hr_al')||[];
-const au=(a,o,d)=>{AL.push({t:Date.now(),u:(ld('hr_user')||{}).name||'',a,o,d});if(AL.length>3000)AL=AL.slice(-3000);try{localStorage.setItem('hr_al',JSON.stringify(AL))}catch(e){}};
+const au=(a,o,d)=>{let un='';try{un=(CU&&(CU.name||CU.id))||''}catch(e){}AL.push({t:Date.now(),u:un||(ld('hr_user')||{}).name||'',a,o,d});if(AL.length>3000)AL=AL.slice(-3000);try{localStorage.setItem('hr_al',JSON.stringify(AL))}catch(e){}};
 function aud(){$('t8').innerHTML='<tr><th>التاريخ والوقت</th><th>المستخدم</th><th>العملية</th><th>العنصر</th><th>التفاصيل</th></tr>'+[...AL].reverse().slice(0,300).map(x=>`<tr><td>${new Date(x.t).toLocaleString('ar-SA-u-ca-gregory-nu-latn')}</td><td>${esc(x.u)}</td><td>${x.a}</td><td>${esc(x.o)}</td><td style="text-align:right">${esc(x.d)}</td></tr>`).join('')||'<tr><td colspan=5>لا توجد عمليات مسجلة</td></tr>'}
 /* ===== follow-up table (lists taken from the attendance file) ===== */
 const ST=['على رأس العمل','إجازة','غياب','انتداب','أخرى'],YN=[['','—'],['نعم','نعم'],['لا','لا']],RS=['مرضي','إجازة مرافق','إجازة مولود','دورة تدريبية','إجازة وفاة','انهاء تكليف','غياب بدون عذر','استئذان','عطل تقني','دخول متأخر','دخول متأخر عطل تقني','أخرى'];
@@ -737,7 +737,7 @@ function home(num,tb){if(!$('home'))return;const st=[[EA().length,'إجمالي 
  $('home').innerHTML='<div class="hs">'+st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')+'</div><h2 class="hh2">أقسام البرنامج</h2><div class="hg">'+tb.map((t,i)=>`<button class="hc" onclick="tab=${i};document.body.classList.remove('hm');document.body.classList.add('pg');scrollTo(0,0);draw()"><i class="i3 ${t[1]}"><svg><use href="#${t[2]}"/></svg></i><strong>${t[0]}</strong><p>${HD[i]||''}</p><em>${num[i]} ${t[3]}</em></button>`).join('')+'</div>'}
 document.querySelectorAll('.panel .ph').forEach(h=>h.insertAdjacentHTML('beforeend','<button class="hb noex" onclick="goHome()">🏠 الرئيسية</button>'));
 document.querySelector('.hero').insertAdjacentHTML('beforeend','<div class="ha"><button class="gb" onclick="$(\'abd\').showModal()">ℹ حول البرنامج</button><button class="gb o" onclick="inst()">⬇ تثبيت التطبيق</button></div>');
-document.body.insertAdjacentHTML('beforeend','<dialog id="abd"><h2>حول البرنامج</h2><p><b>نظام إدارة الموارد البشرية — مركز الاتصال الموحد بالأحساء</b><br><b>رقم الإصدار: 49</b><br>تاريخ التعديل الأخير: <b>2027-01-01</b></p><p>منظومة متكاملة لإدارة شؤون موظفي مركز الاتصال: جدولة الورديات، الإجازات، الحضور والغياب، القوى التشغيلية، بيانات الموظفين، احتساب الترقيات، الاستئذان وتبديل الورديات، مع تقارير وإقرارات جاهزة للطباعة والتصدير.</p><b>أبرز المزايا</b><ul><li>جداول ورديات وإجازات ذكية تنعكس تلقائياً على الحضور والقوى التشغيلية.</li><li>تصدير Excel وPDF وPowerPoint بتنسيق موحّد (وبنفس قالب ملف الاستيراد حيث يلزم).</li><li>تقارير غياب بتصنيف الأسباب وخطط المعالجة.</li><li>سحب الإجازات من صور وملفات PDF.</li><li>سجل تغييرات ونسخ احتياطية واستعادة.</li></ul><b>الخصوصية</b><p>تُحفظ البيانات على جهازك داخل المتصفح ولا تُرسل لأي خادم. خذ نسخة احتياطية بشكل دوري.</p><b>التثبيت كتطبيق</b><ul><li>كمبيوتر/لابتوب (Chrome أو Edge): أيقونة التثبيت في شريط العنوان أو زر «تثبيت التطبيق».</li><li>أندرويد: قائمة المتصفح ← «تثبيت التطبيق».</li><li>آيفون/آيباد (Safari): مشاركة ← «إضافة إلى الشاشة الرئيسية».</li><li>يلزم فتح البرنامج عبر رابط HTTPS (استضافة) ليعمل التثبيت.</li></ul><div class="fa"><button class="gb" onclick="inst()">تثبيت التطبيق</button><button class="gb o" style="color:#8a6500;border-color:#8a6500" onclick="$(\'abd\').close()">إغلاق</button></div></dialog>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="abd"><h2>حول البرنامج</h2><p><b>نظام إدارة الموارد البشرية — مركز الاتصال الموحد بالأحساء</b><br><b>رقم الإصدار: 50</b><br>تاريخ التعديل الأخير: <b>2027-01-01</b></p><p>منظومة متكاملة لإدارة شؤون موظفي مركز الاتصال: جدولة الورديات، الإجازات، الحضور والغياب، القوى التشغيلية، بيانات الموظفين، احتساب الترقيات، الاستئذان وتبديل الورديات، مع تقارير وإقرارات جاهزة للطباعة والتصدير.</p><b>أبرز المزايا</b><ul><li>جداول ورديات وإجازات ذكية تنعكس تلقائياً على الحضور والقوى التشغيلية.</li><li>تصدير Excel وPDF وPowerPoint بتنسيق موحّد (وبنفس قالب ملف الاستيراد حيث يلزم).</li><li>تقارير غياب بتصنيف الأسباب وخطط المعالجة.</li><li>سحب الإجازات من صور وملفات PDF.</li><li>سجل تغييرات ونسخ احتياطية واستعادة.</li></ul><b>الخصوصية</b><p>تُحفظ البيانات على جهازك داخل المتصفح ولا تُرسل لأي خادم. خذ نسخة احتياطية بشكل دوري.</p><b>التثبيت كتطبيق</b><ul><li>كمبيوتر/لابتوب (Chrome أو Edge): أيقونة التثبيت في شريط العنوان أو زر «تثبيت التطبيق».</li><li>أندرويد: قائمة المتصفح ← «تثبيت التطبيق».</li><li>آيفون/آيباد (Safari): مشاركة ← «إضافة إلى الشاشة الرئيسية».</li><li>يلزم فتح البرنامج عبر رابط HTTPS (استضافة) ليعمل التثبيت.</li></ul><div class="fa"><button class="gb" onclick="inst()">تثبيت التطبيق</button><button class="gb o" style="color:#8a6500;border-color:#8a6500" onclick="$(\'abd\').close()">إغلاق</button></div></dialog>');
 let DIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
 function inst(){if(DIP){DIP.prompt();DIP=null}else{if(!$('abd').open)$('abd').showModal();toast(location.protocol=='file:'?'التثبيت يتطلب فتح البرنامج عبر رابط HTTPS (استضافة)':'استخدم قائمة المتصفح ← تثبيت التطبيق')}}
 if('serviceWorker' in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -987,7 +987,7 @@ const SYN=()=>Object.assign({url:SB_URL,key:SB_KEY,room:'',on:false,ts:0,dirty:f
 let synT=null,synApplying=false,synBusy=false,synSending=false;
 async function rpc(c,fn,args){const h={apikey:c.key,'Content-Type':'application/json'};if(c.key.startsWith('eyJ'))h.Authorization='Bearer '+c.key;
  const r=await fetch(c.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(Object.assign({p_code:c.room},args))});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-const synState=()=>({LOG,E,L,O,R,SO,TR,OK,SH,FU,PR,EN,SW,PQ,COV,RV,USR,CFG,v:3});
+const synState=()=>({AL:AL.filter(x=>Date.now()-x.t<40*864e5).slice(-1000),LOG,E,L,O,R,SO,TR,OK,SH,FU,PR,EN,SW,PQ,COV,RV,USR,CFG,v:3});
 function synUI(st,m){const t={ok:'✔ متزامن',pending:'… بانتظار الرفع',sync:'⟳ جارٍ المزامنة',err:'⚠ خطأ في الاتصال',off:'غير مفعّل'}[st]||'';const b=$('syb');if(b)b.querySelector('small').textContent=t;const d=$('syst');if(d)d.textContent=t+(m?' — '+m:'')}
 function syncQ(){const c=SYN();if(!c.on||synApplying)return;c.dirty=true;synSave(c);clearTimeout(synT);synUI('pending');synT=setTimeout(synPush,1500)}
 async function synPush(){let c=SYN();if(!c.on)return;if(synSending){clearTimeout(synT);synT=setTimeout(synPush,1000);return}synT=null;synSending=true;let clash=false;
@@ -1440,7 +1440,7 @@ function editIt(i){const x=LOG.find(y=>y.id==i);if(!x)return;const[c,id]=x.items
  if(c=='E'||c=='EN'){if(EA().some(e=>e.k==id))empForm2(+id);else toast('الموظف محذوف — استرجعه أولاً')}
  else if(c=='L')alOpen();else if(c=='SO'){cur=String(id).split('|')[0];tab=0;document.body.classList.remove('hm');draw();tsOpen()}
  else if(c=='O'||c=='R'){cur=String(id).split('|')[0];tab=3;document.body.classList.remove('hm');draw()}else toast('عدّلها من الشاشة الخاصة بها')}
-window.lgOpen=()=>{if(!(CU&&CU.role=='owner'))return deny();$('x5lgq').value='';draw2();$('x5lgd').showModal()};
+window.logLine=line;window.lgOpen=()=>{if(!(CU&&CU.role=='owner'))return deny();$('x5lgq').value='';draw2();$('x5lgd').showModal()};
 $('x5lgq').oninput=draw2;$('x5lgc').onclick=()=>$('x5lgd').close();
 $('lo2').insertAdjacentHTML('beforebegin','<button class="tab" onclick="lgOpen()"><span><strong>سجل التغييرات</strong><small>آخر 40 يوماً مع الاسترجاع</small></span></button>');
 })();
@@ -1612,4 +1612,25 @@ th{background:var(--m-green)!important;color:#fff!important}
 .tab.on,.tabs .on{background:var(--m-teal)!important;color:#fff!important;border-color:var(--m-teal)!important}
 }
 </style>
+<style>#x9ntf{position:fixed;left:14px;bottom:44px;z-index:1000;width:min(380px,92vw);max-height:55vh;overflow:auto;background:#fff;color:#12303f;border:2px solid #158285;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.3);padding:12px;font-size:13px}#x9ntf p{margin:6px 0;border-bottom:1px solid #e4eeed;padding-bottom:6px}</style>
+<script>
+/* ===== v64: من فعل ماذا ومتى + تنبيه المالك ===== */
+(function(){
+const h=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dt=t=>{const d=new Date(t);return{d:d.toLocaleDateString('en-CA'),w:d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long'}),t:d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}};
+const changes=x=>{const out=[];LOG.filter(l=>l.by===x.u&&Math.abs(l.at-x.t)<2500).forEach(l=>l.items.slice(0,6).forEach(it=>{try{out.push(logLine(it))}catch(e){}}));return[...new Set(out)].slice(0,6)};
+aud=window.aud=function(){const rows=[...AL].filter(x=>Date.now()-x.t<40*864e5).sort((a,b)=>b.t-a.t).slice(0,300);
+ $('t8').innerHTML='<tr><th>اسم الموظف المنفّذ</th><th>التاريخ</th><th>اليوم</th><th>الوقت</th><th>الإجراء</th><th>على</th><th>ماذا تغيّر</th></tr>'+(rows.map(x=>{const d=dt(x.t),c=changes(x);return`<tr><td><b>${h(x.u||'غير معروف')}</b></td><td>${d.d}</td><td>${d.w}</td><td>${d.t}</td><td>${h(x.a)} ${h(x.o)}</td><td>${h(x.d)}</td><td style="text-align:right">${c.map(h).join('<br>')||'—'}</td></tr>`}).join('')||'<tr><td colspan="7">لا توجد عمليات مسجلة</td></tr>')};
+/* تنبيه المالك بما فعله غيره */
+const seenK='hr_seen_al',get=()=>{try{return +localStorage.getItem(seenK)||0}catch(e){return 0}},set=t=>{try{localStorage.setItem(seenK,t)}catch(e){}};
+if(!get())set(Date.now());
+function check(){let box=$('x9ntf');if(!(typeof CU!='undefined'&&CU&&CU.role=='owner')){if(box)box.remove();return}
+ const since=get(),mine=CU.name||CU.id,list=AL.filter(x=>x.t>since&&x.u&&x.u!==mine).sort((a,b)=>b.t-a.t);if(!list.length){if(box)box.remove();return}
+ if(!box){document.body.insertAdjacentHTML('beforeend','<div id="x9ntf" role="status"></div>');box=$('x9ntf')}
+ const key=list.length+'_'+list[0].t;if(box.dataset.key===key)return;box.dataset.key=key;
+ box.innerHTML=`<b>🔔 حركات جديدة من المستخدمين (${list.length})</b>`+list.slice(0,8).map(x=>{const d=dt(x.t);return`<p><b>${h(x.u)}</b> — ${h(x.a)} ${h(x.o)}: ${h(x.d)}<br><small>${d.w} ${d.d} — ${d.t}</small></p>`}).join('')+'<div class="fa"><button type="button" class="b" id="x9go">عرض السجل</button><button type="button" class="b g" id="x9ok">تم الاطلاع</button></div>';
+ $('x9ok').onclick=()=>{set(list[0].t);box.remove()};$('x9go').onclick=()=>{set(list[0].t);box.remove();tab=8;document.body.classList.remove('hm');draw()}}
+window.alCheck=check;setInterval(check,5000);draw();
+})();
+</script>
 </body></html>
