@@ -1646,7 +1646,7 @@ function purge(){deep(E);deep(EN);deep(TR);LOG.forEach(x=>{x.items=x.items.filte
 const need=()=>{try{return CFG.noPII&&localStorage.getItem('hr_purged')!=String(CFG.noPII)}catch(e){return false}};
 setInterval(()=>{if(need())purge()},5000);
 /* أداة التحويل (للمالك) */
-document.body.insertAdjacentHTML('beforeend','<dialog id="x9cv" style="width:min(720px,96vw)"><h3 style="margin-top:0">التحويل إلى الرقم الوظيفي</h3><p>اكتب الرقم الوظيفي لكل حساب. بعد التنفيذ يصبح هو <b>اسم المستخدم</b>، ويُحذف رقم الهوية والجوال من البرنامج.</p><div class="sc" style="max-height:40vh;overflow:auto"><table style="min-width:0" id="x9ct"></table></div><p><b>قبل التنفيذ</b> شغّل هذا السطر في Supabase ← SQL Editor (إذا كانت المزامنة مفعّلة):</p><pre dir="ltr" style="background:#eef6f5;padding:8px;border-radius:8px;user-select:all">update public.hr_state set owner=null where true;</pre><div class="fa"><button type="button" class="b" id="x9cg">تنزيل نسخة احتياطية ثم التنفيذ</button><button type="button" class="b g" id="x9cc">إغلاق</button></div></dialog>');
+document.body.insertAdjacentHTML('beforeend','<dialog id="x9cv" style="width:min(720px,96vw)"><h3 style="margin-top:0">التحويل إلى الرقم الوظيفي (نسخة 2)</h3><p>اكتب الرقم الوظيفي لكل حساب. بعد التنفيذ يصبح هو <b>اسم المستخدم</b>، ويُحذف رقم الهوية والجوال من البرنامج.</p><div class="sc" style="max-height:40vh;overflow:auto"><table style="min-width:0" id="x9ct"></table></div><p><b>قبل التنفيذ</b> شغّل هذا السطر في Supabase ← SQL Editor (إذا كانت المزامنة مفعّلة):</p><pre dir="ltr" style="background:#eef6f5;padding:8px;border-radius:8px;user-select:all">update public.hr_state set owner=null where true;</pre><div class="fa"><button type="button" class="b" id="x9cg">تنزيل نسخة احتياطية ثم التنفيذ</button><button type="button" class="b g" id="x9cc">إغلاق</button></div></dialog>');
 const digits=v=>n09(String(v||'')).replace(/\D/g,'');
 window.cvOpen=()=>{if(!(CU&&CU.role=='owner'))return deny();
  $('x9ct').innerHTML='<tr><th>صاحب الحساب</th><th>الدور</th><th>الرقم الوظيفي</th></tr>'+USR.map((u,i)=>{const e=EA().find(x=>x.k===u.emp),v=e?digits((e.x||{}).no):(/^\d{10}$/.test(u.id)?'':u.id);return`<tr><td class="nm">${h(u.name)}</td><td>${u.role=='owner'?'مالك':'مستخدم'}</td><td><input class="x9cn" data-i="${i}" inputmode="numeric" maxlength="12" value="${h(v)}"></td></tr>`}).join('');$('x9cv').showModal()};
@@ -1658,8 +1658,9 @@ $('x9cg').onclick=()=>{const ids=[...$('x9cv').querySelectorAll('.x9cn')].map(i=
  const link=[];
  for(let i=0;i<ids.length;i++){const u=USR[i],same=EA().filter(x=>digits((x.x||{}).no)==ids[i]);
   if(!same.length||same.some(x=>x.k===u.emp))continue;
-  if(same.length>1||!confirm('الرقم '+ids[i]+' مسجل للموظف: '+name(same[0])+'\nهل هو نفسه صاحب الحساب: '+u.name+'؟\n\nموافق = نعم، اربط الحساب بهذا الموظف.'))return toast('الرقم '+ids[i]+' مسجل للموظف: '+name(same[0]));
-  link.push([u,same[0].k])}
+  const best=same.find(x=>name(x).trim()===String(u.name).trim())||same[0];
+  if(!confirm('الرقم '+ids[i]+' مسجل في بيانات الموظفين باسم:\n'+same.map(name).join('\n')+'\n\nهل هو صاحب الحساب: '+u.name+'؟\nموافق = نعم، اربط الحساب به.'))return toast('أُلغي التحويل ولم يتغير شيء');
+  link.push([u,best.k])}
  if(!confirm('سيصبح الرقم الوظيفي هو اسم المستخدم، وتُحذف أرقام الهوية والجوال. متابعة؟'))return;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(synState())],{type:'application/json'}));a.download='نسخة_قبل_التحويل_سرية_'+cur0()+'.json';document.body.appendChild(a);a.click();a.remove();
  link.forEach(([u,k])=>u.emp=k);
