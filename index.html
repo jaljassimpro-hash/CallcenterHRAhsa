@@ -1654,9 +1654,15 @@ $('x9cc').onclick=()=>$('x9cv').close();
 $('x9cg').onclick=()=>{const ids=[...$('x9cv').querySelectorAll('.x9cn')].map(i=>digits(i.value));
  if(ids.some(v=>v.length<3||v.length>12))return toast('أدخل رقماً وظيفياً صحيحاً لكل حساب');
  if(new Set(ids).size!=ids.length)return toast('يوجد رقم وظيفي مكرر بين الحسابات');
- for(let i=0;i<ids.length;i++){const u=USR[i],o=EA().find(x=>x.k!==u.emp&&digits((x.x||{}).no)==ids[i]);if(o)return toast('الرقم '+ids[i]+' مسجل للموظف: '+name(o))}
+ const bad=ids.findIndex(v=>/^[12]\d{9}$/.test(v));if(bad>-1)return toast('المكتوب أمام '+USR[bad].name+' رقم هوية وليس رقماً وظيفياً');
+ const link=[];
+ for(let i=0;i<ids.length;i++){const u=USR[i],same=EA().filter(x=>digits((x.x||{}).no)==ids[i]);
+  if(!same.length||same.some(x=>x.k===u.emp))continue;
+  if(same.length>1||!confirm('الرقم '+ids[i]+' مسجل للموظف: '+name(same[0])+'\nهل هو نفسه صاحب الحساب: '+u.name+'؟\n\nموافق = نعم، اربط الحساب بهذا الموظف.'))return toast('الرقم '+ids[i]+' مسجل للموظف: '+name(same[0]));
+  link.push([u,same[0].k])}
  if(!confirm('سيصبح الرقم الوظيفي هو اسم المستخدم، وتُحذف أرقام الهوية والجوال. متابعة؟'))return;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(synState())],{type:'application/json'}));a.download='نسخة_قبل_التحويل_سرية_'+cur0()+'.json';document.body.appendChild(a);a.click();a.remove();
+ link.forEach(([u,k])=>u.emp=k);
  USR.forEach((u,i)=>{u.id=ids[i];const e=EA().find(x=>x.k===u.emp);if(e){e.x=e.x||{};e.x.no=ids[i]}});
  CFG={...CFG,noPII:Date.now()};try{sessionStorage.setItem('hr_uid',CU.id)}catch(e){}
  au('تعديل','حسابات','التحويل إلى الرقم الوظيفي وحذف الهوية والجوال');purge();sv2();$('x9cv').close();
